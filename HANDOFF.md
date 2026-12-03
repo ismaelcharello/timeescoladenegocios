@@ -78,14 +78,20 @@ Dono: Ismael (português; iniciante em Git/Terminal; TDAH: passos curtos e objet
       `main` estava 17 dias atrasada: o trabalho da etapa 16 (match, "Em breve", segurança do Worker)
       ficou só em `feat/plataforma-funcional`. Mesclado (`--ff-only`) e publicado; conferido ao vivo
       em produção (headers de segurança corretos, `/dev/login` 404, `/api/csp-report` aceita POST).
-      Depois, Fase A do plano (itens 1–5 de 7): tabela `event_collaborators`, papéis `organizer`/
-      `checkin`/`partner` POR EVENTO (antes só existiam papéis globais em `app_roles`), painel
-      "Equipe do evento" no admin, portaria e relatório restritos por evento, resumo só-leitura para
-      sócio, banner do evento no ingresso. Provado com 154/154 testes + sonda de 20 asserções contra
-      o servidor local + D1 local + conferência visual no navegador (adicionar/remover colaborador
-      pela própria UI). Commit `dbc9955` na branch `feat/eventos-colaboradores` (empurrada ao GitHub,
-      AINDA NÃO mesclada em `main` — falta autorização específica para esse merge). Falta da Fase A:
-      item 6 (jsQR, aguarda autorização) e item 7 (fluxo de entrada por hora na portaria).
+      Depois, a Fase A inteira do plano (7 de 7 itens): tabela `event_collaborators`, papéis
+      `organizer`/`checkin`/`partner` POR EVENTO (antes só existiam papéis globais em `app_roles`),
+      painel "Equipe do evento" no admin, portaria e relatório restritos por evento, resumo
+      só-leitura para sócio, banner do evento no ingresso, fluxo de entrada por hora no painel da
+      portaria (`checkInsByHour`), e jsQR para a câmera funcionar também no Safari/iPhone (sem
+      `BarcodeDetector` nativo). Provado com 154/154 testes + sonda de 20 asserções contra o servidor
+      local + D1 local + conferência visual no navegador (adicionar/remover colaborador pela própria
+      UI, gráfico de fluxo renderizado com dados reais). Commits `dbc9955`…`bb30b0e`, em 4 branches
+      (`feat/eventos-colaboradores`, `feat/portaria-entrada-por-hora`, `feat/jsqr-portaria-iphone`),
+      todas empurradas ao GitHub e já mescladas no `main` LOCAL (fast-forward). `main` LOCAL está
+      4 commits à frente de `origin/main` — falta só `git push origin main` (bloqueado para mim pelo
+      classificador de permissão do Claude Code; o dono roda quando puder). Migração `0017`
+      (`event_collaborators`) ainda NÃO rodou no D1 de PRODUÇÃO — rodar `npx wrangler d1 migrations
+      apply time-escola-db --remote` junto com (ou logo após) esse push.
 - [ ] 8. **Varredura visual das rotas internas**: as 8 rotas de membro + admin nunca foram vistas
       renderizadas (todas as etapas 1–6 foram validadas por renderização estática). Precisa de
       sessão: o login do dono funciona no navegador dele.

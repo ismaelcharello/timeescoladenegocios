@@ -13,7 +13,7 @@ fluxo e confere o resultado**. Nada é marcado pronto por leitura de código.
 | **Match** (motor + reciprocidade + tela explicável) | ✅ local, com substituto do Supabase | prova de ponta a ponta 2026-11-16 |
 | Diretório e perfil público | ✅ local | idem |
 | Comunidade (postar, curtir, comentar, denunciar, aviso oficial) | ✅ backend provado; tela sem varredura visual fina | API |
-| Eventos: inscrição, vagas, convidados, **ingresso QR offline**, portaria, relatório | ✅ | `area-interna` (ingresso) |
+| Eventos: inscrição, vagas, convidados, **ingresso QR offline**, portaria, relatório, **papéis por evento** | ✅ | `area-interna` (ingresso), sonda 2026-12-03 |
 | Ouvidoria, Benefícios | ✅ backend; tela básica | API |
 | Admin: visão geral, cursos, eventos, membros, comunidade, benefícios, ouvidoria | ◐ funciona; falta varredura visual e tutorial | capturas 2026-10-29 |
 | Podcasts, Tutor IA, Conquistas | ⏸ **Em breve** por decisão do dono (nav, página e API fechadas) | `area-interna` |
@@ -21,7 +21,7 @@ fluxo e confere o resultado**. Nada é marcado pronto por leitura de código.
 
 ## Fases restantes (o que o dono pediu em 2026-11-16)
 
-### A. Eventos no padrão Sympla — organizadores por evento
+### A. Eventos no padrão Sympla — organizadores por evento ✅ CONCLUÍDA (2026-12-03)
 Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
 1. ✅ Tabela `event_collaborators (event_id, member_email, role: 'organizer'|'checkin'|'partner')`, migração `0017`. Provado: `tests/event-collaborators.test.ts` (5/5) + sonda de 20 asserções em 2026-12-03.
 2. ✅ Admin: no evento, painel "Equipe do evento" (`app/admin/admin-platform.tsx`) para adicionar/remover colaboradores por e-mail, com o papel.
@@ -53,8 +53,7 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
 - Stripe (3 chaves) para cobrança e liberação automática.
 - Domínio `app.timeescoladenegocios.com.br`.
 - Conteúdo real: vídeos, capas e textos dos cursos; episódios de podcast.
-- Autorizar `jsQR`.
-- Teste em celular real (instalação, offline, câmera).
+- Teste em celular real (instalação, offline, câmera) — inclusive o jsQR no iPhone, que só dá pra provar de verdade em aparelho.
 
 ## Como ligar uma área quando o conteúdo existir
 Em `wrangler.jsonc` → `vars`: `SCHOOL_STATUS`, `PODCASTS_STATUS`, `TUTOR_STATUS`,
