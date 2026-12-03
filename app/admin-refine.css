@@ -200,3 +200,80 @@
     transform: none;
   }
 }
+
+/* =================================================================
+   Parte 3 — Clube de Benefícios e Ouvidoria
+   O bloco de platform.css (~linha 6319) nunca usou as variáveis
+   --time-dark-*: é fundo e texto fixos de tema claro (#fff, #171629…), então
+   a Parte 1 não alcança. Mesma técnica da Parte 2: reapontar para os tokens
+   nos seletores que o legado já usa, sem reescrever platform.css. As pílulas
+   de status (ativo/em breve/recebido…) mantêm o fundo pastel claro — é um
+   chip, não uma superfície, e funciona sobre fundo escuro do mesmo jeito que
+   os badges do resto do admin. */
+.admin-app .admin-benefits-list,
+.admin-app .admin-ombudsman-list,
+.admin-app .admin-ombudsman-detail {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+.admin-app .admin-benefits-list > header,
+.admin-app .admin-benefits-list > article,
+.admin-app .admin-ombudsman-list > header,
+.admin-app .admin-ombudsman-list > button {
+  border-color: var(--border);
+}
+.admin-app .admin-benefits-list > header,
+.admin-app .admin-benefits-list small,
+.admin-app .admin-benefits-list p,
+.admin-app .admin-ombudsman-list > button small,
+.admin-app .admin-ombudsman-list > button span:not(.ombudsman-status-dot),
+.admin-app .admin-ombudsman-list > button b,
+.admin-app .admin-ombudsman-detail dt,
+.admin-app .admin-ombudsman-detail article span {
+  color: var(--text-muted);
+}
+.admin-app .admin-benefits-list h3,
+.admin-app .admin-ombudsman-list > button strong,
+.admin-app .admin-ombudsman-detail h2,
+.admin-app .admin-ombudsman-detail dd,
+.admin-app .admin-ombudsman-detail article p {
+  color: var(--text);
+}
+.admin-app .admin-benefits-list article > div:first-child > span,
+.admin-app .admin-ombudsman-list > header span,
+.admin-app .admin-ombudsman-detail > header span {
+  color: var(--primary);
+}
+.admin-app .admin-ombudsman-list > button {
+  background: transparent;
+}
+.admin-app .admin-ombudsman-list > button:hover,
+.admin-app .admin-ombudsman-list > button.selected {
+  background: var(--surface-2);
+}
+.admin-app .admin-ombudsman-detail article {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+.admin-app .admin-ombudsman-detail > label {
+  color: var(--text);
+}
+.admin-app .admin-benefit-actions button {
+  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--text);
+}
+.admin-app .admin-benefit-actions button:hover:not(:disabled),
+.admin-app .admin-benefit-actions button:focus-visible {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.admin-app .admin-benefit-form input,
+.admin-app .admin-benefit-form textarea,
+.admin-app .admin-benefit-form select,
+.admin-app .admin-ombudsman-detail select {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
