@@ -29,7 +29,7 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
 4. ✅ Papel `partner` (sócio): vê relatório e lista em modo só-leitura (`event-report-summary.tsx`), não faz check-in — testado explicitamente.
 5. ✅ Banner por evento: já existia o upload; agora aparece também no ingresso (`app/app/ticket-modal.tsx`).
 6. Portaria em iPhone: biblioteca `jsQR` (~130 KB) — **aguarda autorização**.
-7. Fluxo de entrada por hora no painel da portaria — ainda não iniciado.
+7. ✅ Fluxo de entrada por hora no painel da portaria (`lib/event-checkin.js`, `checkInsByHour`).
 
 ### B. Design e responsividade em tudo
 1. Varredura visual logada de TODAS as telas em 390/768/1440 e nos dois temas, com correção do que aparecer (como foi feito em cursos e eventos).
