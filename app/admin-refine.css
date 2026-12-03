@@ -103,6 +103,14 @@
 
 .admin-app .admin-toolbar input,
 .admin-app .admin-topbar input {
+  /* `.admin-app :is(input, textarea, select)` (platform.css ~4241) é uma rede
+     de segurança de contraste para campos soltos dentro de cartões/modais
+     claros, mas empata em especificidade com `.admin-toolbar input` (mesma
+     pegadinha do is() documentada acima) e vence por ordem — a busca da
+     barra de ferramentas herdava fundo branco de um campo pensado para
+     outro contexto. O wrapper (.admin-toolbar > label, acima) já é a
+     superfície; o input em si precisa ficar transparente sobre ela. */
+  background: transparent;
   color: var(--text);
 }
 
