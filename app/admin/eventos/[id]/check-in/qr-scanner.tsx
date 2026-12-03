@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import jsQR from "jsqr";
 import { describeScan, type ScanFeedback, type ScanResult } from "@/lib/event-ticket-scan";
 import { Icon } from "@/app/app/icons";
 
@@ -9,13 +10,28 @@ type DetectorCtor = new (options: { formats: string[] }) => Detector;
 
 const MESMO_QR_MS = 3500; // a câmera lê o mesmo QR vários quadros seguidos; sem isso um só ingresso vira dezenas de chamadas
 
+/** Desenha o quadro atual do vídeo num canvas oculto e decodifica com jsQR — caminho do Safari/iPhone, sem BarcodeDetector. */
+function scanFrame(video: HTMLVideoElement, canvas: HTMLCanvasElement | null): string | null {
+  if (!canvas || !video.videoWidth || !video.videoHeight) return null;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return null;
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const resultado = jsQR(frame.data, frame.width, frame.height, { inversionAttempts: "dontInvert" });
+  return resultado?.data || null;
+}
+
 /**
  * Leitura de ingressos na portaria. Três caminhos, porque a fila é caótica:
- * câmera (BarcodeDetector nativo), digitar/colar o código, e leitor USB ou
- * Bluetooth, que "digita" o código e dá Enter — cai no mesmo campo.
+ * câmera, digitar/colar o código, e leitor USB ou Bluetooth, que "digita" o
+ * código e dá Enter — cai no mesmo campo.
  *
- * LIMITE CONHECIDO: o Safari do iPhone não tem BarcodeDetector, então lá a
- * câmera não lê QR; o campo de código continua funcionando.
+ * A câmera usa o BarcodeDetector nativo quando existe (Android/Chrome: lê o
+ * quadro de vídeo direto, mais leve). O Safari do iPhone não tem essa API,
+ * então ali o mesmo quadro é desenhado num canvas oculto e decodificado com
+ * jsQR (puro JS, sem API de navegador) — ver `scanFrame`.
  */
 export default function QrScanner({ eventId, onScanned }: { eventId: number; onScanned: () => void }) {
   const [cameraOn, setCameraOn] = useState(false);
@@ -24,14 +40,16 @@ export default function QrScanner({ eventId, onScanned }: { eventId: number; onS
   const [feedback, setFeedback] = useState<ScanFeedback | null>(null);
   const [cameraError, setCameraError] = useState("");
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const lastRef = useRef<{ token: string; at: number }>({ token: "", at: 0 });
 
   // Detecção de recurso do NAVEGADOR: só existe no cliente. `useSyncExternalStore`
   // com um snapshot de servidor `false` evita o descasamento de hidratação sem
   // chamar setState dentro de um effect, que o React 19 reprova (renders em cascata).
+  // A câmera por si só (sem BarcodeDetector) já basta: o jsQR cobre o resto.
   const cameraSupported = useSyncExternalStore(
     () => () => undefined,
-    () => "BarcodeDetector" in window && Boolean(navigator.mediaDevices?.getUserMedia),
+    () => Boolean(navigator.mediaDevices?.getUserMedia),
     () => false,
   );
 
@@ -69,8 +87,8 @@ export default function QrScanner({ eventId, onScanned }: { eventId: number; onS
     let timer: number | undefined;
     (async () => {
       try {
-        const Detector = (window as unknown as { BarcodeDetector: DetectorCtor }).BarcodeDetector;
-        const detector = new Detector({ formats: ["qr_code"] });
+        const DetectorCtorNativo = (window as unknown as { BarcodeDetector?: DetectorCtor }).BarcodeDetector;
+        const detector: Detector | null = DetectorCtorNativo ? new DetectorCtorNativo({ formats: ["qr_code"] }) : null;
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
         const video = videoRef.current;
         if (!video || parar) return;
@@ -79,8 +97,13 @@ export default function QrScanner({ eventId, onScanned }: { eventId: number; onS
         const varrer = async () => {
           if (parar) return;
           try {
-            const achados = await detector.detect(video);
-            if (achados[0]?.rawValue) await submit(achados[0].rawValue);
+            if (detector) {
+              const achados = await detector.detect(video);
+              if (achados[0]?.rawValue) await submit(achados[0].rawValue);
+            } else {
+              const valor = scanFrame(video, canvasRef.current);
+              if (valor) await submit(valor);
+            }
           } catch { /* quadro sem QR ou vídeo ainda carregando: tenta o próximo */ }
           timer = window.setTimeout(varrer, 250);
         };
@@ -114,6 +137,7 @@ export default function QrScanner({ eventId, onScanned }: { eventId: number; onS
         ) : null}
       </header>
       {cameraOn ? <video ref={videoRef} className="qr-scanner-video" muted playsInline aria-label="Câmera para ler o QR do ingresso" /> : null}
+      <canvas ref={canvasRef} className="qr-scanner-canvas" aria-hidden="true" />
       {cameraError ? <p className="qr-scanner-error" role="alert">{cameraError}</p> : null}
       {!cameraSupported ? <p className="qr-scanner-hint">Este navegador não lê QR pela câmera. Use um leitor USB/Bluetooth ou digite o código abaixo.</p> : null}
       <form onSubmit={onSubmit} className="qr-scanner-form">

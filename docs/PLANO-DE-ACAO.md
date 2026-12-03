@@ -28,7 +28,8 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
 3. ✅ Portaria: quem é `checkin` (ou `organizer`) daquele evento entra no console de check-in **só dele**; quem não tem papel nenhum é negado.
 4. ✅ Papel `partner` (sócio): vê relatório e lista em modo só-leitura (`event-report-summary.tsx`), não faz check-in — testado explicitamente.
 5. ✅ Banner por evento: já existia o upload; agora aparece também no ingresso (`app/app/ticket-modal.tsx`).
-6. Portaria em iPhone: biblioteca `jsQR` (~130 KB) — **aguarda autorização**.
+6. ✅ Portaria em iPhone: `jsQR` instalado — Safari sem `BarcodeDetector` nativo decodifica
+   o QR desenhando o quadro de vídeo num canvas oculto (`app/admin/eventos/[id]/check-in/qr-scanner.tsx`).
 7. ✅ Fluxo de entrada por hora no painel da portaria (`lib/event-checkin.js`, `checkInsByHour`).
 
 ### B. Design e responsividade em tudo
