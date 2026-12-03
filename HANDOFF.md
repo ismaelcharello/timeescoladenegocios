@@ -92,6 +92,32 @@ Dono: Ismael (português; iniciante em Git/Terminal; TDAH: passos curtos e objet
       classificador de permissão do Claude Code; o dono roda quando puder). Migração `0017`
       (`event_collaborators`) ainda NÃO rodou no D1 de PRODUÇÃO — rodar `npx wrangler d1 migrations
       apply time-escola-db --remote` junto com (ou logo após) esse push.
+- [~] 18. **Fase B — varredura visual** (2026-12-03). Três bugs reais achados e corrigidos em
+      `admin-refine.css` (mesma técnica da Parte 1/2 de 26/10: reapontar seletor legado para os
+      tokens, sem tocar `platform.css`, confiando na ordem de import): (a) Clube de Benefícios e
+      Ouvidoria no admin tinham fundo/texto de tema claro fixos (nunca usavam `--time-dark-*`,
+      então a Parte 1 não alcançava) — commit `7405480`; (b) campo de busca da barra de ferramentas
+      (Cursos e aulas, Membros) com fundo branco por empate de especificidade entre
+      `.admin-toolbar input` e `.admin-app :is(input, textarea, select)` (mesma pegadinha do `:is()`
+      já documentada), vencido por ordem de declaração — commit `57c5413`; (c) lista de eventos no
+      admin quebrava o título palavra por palavra no tablet (721-900px): grid de 3 colunas sem
+      nenhum @media acima de 720px — commit `6d4a587`.
+      Varredura de tablet (768px) feita nesta rodada, primeira vez na sessão: visão geral, cursos e
+      aulas, membros (achou o bug de eventos acima; tabela de membros rola horizontalmente de
+      propósito — `overflow-x:auto` confirmado por script, só falta affordance visual, não é bug),
+      eventos, comunidade, benefícios, ouvidoria, tutor IA, assinaturas/Stripe, configurações — todas
+      limpas. `/app` (início) e `/app/eventos` também conferidos em 768px, limpos. Telas conferidas
+      em 390px (sessão anterior): admin visão geral, comunidade, benefícios, ouvidoria, cursos,
+      membros; desktop 1440px só em ouvidoria.
+      Tutor TIME IA: os campos (tom de voz, orientação adicional) ficam brancos sobre o cartão
+      escuro — CONFIRMADO que é intencional (comentário em platform.css ~4235: "rede de contraste
+      final", aplicada a propósito em todos os formulários do admin que não têm override próprio).
+      Não mexer nisso sem pedido explícito.
+      FALTA: a maior parte das telas de membro (perfil, cursos, conexões, diretório) em 768px e em
+      ambos os temas; 1440px desktop fora de ouvidoria; estados vazio/carregando/erro/offline por
+      tela (item B.3 do plano, ainda não iniciado). tsc/lint/`test:critical` 154/154 verdes em cada
+      fix. `main` LOCAL segue à frente de `origin/main` (ver item 17) — dono roda o push quando
+      puder.
 - [ ] 8. **Varredura visual das rotas internas**: as 8 rotas de membro + admin nunca foram vistas
       renderizadas (todas as etapas 1–6 foram validadas por renderização estática). Precisa de
       sessão: o login do dono funciona no navegador dele.
