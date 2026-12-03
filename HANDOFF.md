@@ -1,4 +1,4 @@
-# HANDOFF – TIME Escola de Negócios (atualizado 2026-10-28)
+# HANDOFF – TIME Escola de Negócios (atualizado 2026-12-03)
 
 Dono: Ismael (português; iniciante em Git/Terminal; TDAH: passos curtos e objetivos). Autorizou seguir sem perguntar nas etapas abaixo. Continua proibido: digitar senhas/chaves, criar contas, mexer em DNS/nameservers sem o login dele, pagamentos.
 
@@ -74,6 +74,18 @@ Dono: Ismael (português; iniciante em Git/Terminal; TDAH: passos curtos e objet
       dono; ligar por `vars` no `wrangler.jsonc`. Worker: HSTS, nosniff, anti-iframe, Permissions,
       CSP em modo RELATÓRIO (`/api/csp-report`) e bloqueio de mutação cross-origin. Plano completo
       revisado em `docs/PLANO-DE-ACAO.md` (fases A–E).
+- [x] 17. **Merge do trabalho de 11/16 em `main` + papéis por evento (Fase A)** (2026-12-03).
+      `main` estava 17 dias atrasada: o trabalho da etapa 16 (match, "Em breve", segurança do Worker)
+      ficou só em `feat/plataforma-funcional`. Mesclado (`--ff-only`) e publicado; conferido ao vivo
+      em produção (headers de segurança corretos, `/dev/login` 404, `/api/csp-report` aceita POST).
+      Depois, Fase A do plano (itens 1–5 de 7): tabela `event_collaborators`, papéis `organizer`/
+      `checkin`/`partner` POR EVENTO (antes só existiam papéis globais em `app_roles`), painel
+      "Equipe do evento" no admin, portaria e relatório restritos por evento, resumo só-leitura para
+      sócio, banner do evento no ingresso. Provado com 154/154 testes + sonda de 20 asserções contra
+      o servidor local + D1 local + conferência visual no navegador (adicionar/remover colaborador
+      pela própria UI). Commit `dbc9955` na branch `feat/eventos-colaboradores` (empurrada ao GitHub,
+      AINDA NÃO mesclada em `main` — falta autorização específica para esse merge). Falta da Fase A:
+      item 6 (jsQR, aguarda autorização) e item 7 (fluxo de entrada por hora na portaria).
 - [ ] 8. **Varredura visual das rotas internas**: as 8 rotas de membro + admin nunca foram vistas
       renderizadas (todas as etapas 1–6 foram validadas por renderização estática). Precisa de
       sessão: o login do dono funciona no navegador dele.

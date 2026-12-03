@@ -1,4 +1,4 @@
-# Plano de ação — concluir a plataforma TIME (revisado em 2026-11-16)
+# Plano de ação — concluir a plataforma TIME (revisado em 2026-12-03)
 
 Critério de "pronto", desde 2026-10-29: um teste **logado, no navegador, executa o
 fluxo e confere o resultado**. Nada é marcado pronto por leitura de código.
@@ -22,14 +22,14 @@ fluxo e confere o resultado**. Nada é marcado pronto por leitura de código.
 ## Fases restantes (o que o dono pediu em 2026-11-16)
 
 ### A. Eventos no padrão Sympla — organizadores por evento
-Hoje os papéis são globais (`app_roles`: admin, coordinator, support). Falta:
-1. Tabela `event_collaborators (event_id, member_email, role: 'organizer'|'checkin'|'partner')` com migração.
-2. Admin: no evento, "Equipe" para adicionar colaboradores por e-mail, com o papel.
-3. Portaria: quem é `checkin` daquele evento entra na tela de check-in **só dele**.
-4. Papel `partner` (sócio): vê relatório e lista, não faz check-in.
-5. Banner por evento: **já existe** (upload para R2); falta mostrar no card do membro e no ingresso.
+Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
+1. ✅ Tabela `event_collaborators (event_id, member_email, role: 'organizer'|'checkin'|'partner')`, migração `0017`. Provado: `tests/event-collaborators.test.ts` (5/5) + sonda de 20 asserções em 2026-12-03.
+2. ✅ Admin: no evento, painel "Equipe do evento" (`app/admin/admin-platform.tsx`) para adicionar/remover colaboradores por e-mail, com o papel.
+3. ✅ Portaria: quem é `checkin` (ou `organizer`) daquele evento entra no console de check-in **só dele**; quem não tem papel nenhum é negado.
+4. ✅ Papel `partner` (sócio): vê relatório e lista em modo só-leitura (`event-report-summary.tsx`), não faz check-in — testado explicitamente.
+5. ✅ Banner por evento: já existia o upload; agora aparece também no ingresso (`app/app/ticket-modal.tsx`).
 6. Portaria em iPhone: biblioteca `jsQR` (~130 KB) — **aguarda autorização**.
-7. Fluxo de entrada por hora no painel da portaria.
+7. Fluxo de entrada por hora no painel da portaria — ainda não iniciado.
 
 ### B. Design e responsividade em tudo
 1. Varredura visual logada de TODAS as telas em 390/768/1440 e nos dois temas, com correção do que aparecer (como foi feito em cursos e eventos).
