@@ -50,7 +50,9 @@ test("os filtros de status distinguem pendentes, ausentes e cancelados", () => {
 test("a API exige papel de gestão de eventos no servidor", () => {
   const route = readFileSync(new URL("../app/api/admin/events/[id]/check-in/route.ts", import.meta.url), "utf8");
   assert.match(route, /getRequestIdentity\(request\)/);
-  assert.match(route, /identity\?\.canManageEvents/);
+  // A autorização é por evento (acesso global OU colaborador deste evento específico).
+  assert.match(route, /getEventAccess\(identity, eventId\)/);
+  assert.match(route, /access\.canCheckIn/);
   assert.match(route, /status: 403/);
   assert.match(route, /addGuestAtDoor/);
   assert.match(route, /updateEventParticipant/);

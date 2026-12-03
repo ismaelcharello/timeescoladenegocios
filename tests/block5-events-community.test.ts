@@ -66,9 +66,13 @@ test("admin possui CRUD real, exclusão segura e auditoria de eventos", () => {
 test("relatório CSV e check-in continuam restritos à gestão", () => {
   const report = source("../app/api/admin/events/[id]/report/route.ts");
   const checkIn = source("../app/api/admin/events/[id]/check-in/route.ts");
-  assert.match(report, /identity\?\.canManageEvents/);
+  // Ambos delegam à autorização por evento (lib/event-collaborators.ts): acesso
+  // global (app_roles) OU papel de colaborador NESTE evento específico.
+  assert.match(report, /getEventAccess\(identity, eventId\)/);
+  assert.match(report, /access\.canViewReport/);
   assert.match(report, /text\/csv/);
-  assert.match(checkIn, /identity\?\.canManageEvents/);
+  assert.match(checkIn, /getEventAccess\(identity, eventId\)/);
+  assert.match(checkIn, /access\.canCheckIn/);
   assert.match(checkIn, /EVENT_CAPACITY_REACHED/);
   assert.match(checkIn, /atingiu a capacidade máxima/);
 });

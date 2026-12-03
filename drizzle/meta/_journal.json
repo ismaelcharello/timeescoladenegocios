@@ -120,6 +120,13 @@
       "when": 1789049294886,
       "tag": "0016_staging_e2e_support",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1796320151462,
+      "tag": "0017_event_collaborators",
+      "breakpoints": true
     }
   ]
 }

@@ -6505,3 +6505,26 @@ html[data-resolved="dark"] .member-app .school-coming-soon .school-coming-soon-h
 .qr-scanner-result.go { background: #0a7a4b; }
 .qr-scanner-result.warn { background: #8a5a00; }
 .qr-scanner-result.stop { background: #b42318; }
+
+/* Equipe por evento (2026-12-03): organizador, check-in, sócio. */
+.event-team-panel { margin-top: 18px; padding: 18px; }
+.event-team-panel > header { margin-bottom: 14px; }
+.event-team-panel > header span { display: block; color: #8a4fff; font-size: 11px; font-weight: 900; letter-spacing: .08em; }
+.event-team-panel > header h3 { margin: 4px 0 0; font-size: 16px; }
+.event-team-add { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.event-team-add input[type="email"] { flex: 1 1 220px; min-width: 0; }
+.event-team-add select { flex: 0 0 auto; }
+.event-team-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.event-team-list li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid rgba(120,120,160,.2); border-radius: 10px; }
+.event-team-list li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.event-team-role { flex: 0 0 auto; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .03em; }
+.event-team-role.role-organizer { background: rgba(138,79,255,.14); color: #8a4fff; }
+.event-team-role.role-checkin { background: rgba(23,163,106,.14); color: #17a36a; }
+.event-team-role.role-partner { background: rgba(234,160,0,.16); color: #a96f00; }
+.event-team-list li button { flex: 0 0 auto; padding: 4px 10px; font-size: 12px; }
+
+/* Relatório somente-leitura do sócio (event-report-summary.tsx). */
+.event-report-readonly-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.event-report-readonly-list li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(120,120,160,.14); }
+.event-report-readonly-list li strong { flex: 1; min-width: 0; }
+.event-report-readonly-list li span { color: #7a7890; font-size: 13px; }

@@ -5,7 +5,7 @@ import qrcode from "qrcode-generator";
 import { Icon } from "./icons";
 
 type Ticket = { attendeeId: number; type: "member" | "guest"; name: string; status: string; token: string };
-type TicketPayload = { event: { id: number; title: string; startsAt: string; locationName: string; city: string }; tickets: Ticket[] };
+type TicketPayload = { event: { id: number; title: string; startsAt: string; locationName: string; city: string; bannerUrl: string }; tickets: Ticket[] };
 
 const storageKey = (eventId: number) => `time-ticket-v1-${eventId}`;
 
@@ -89,6 +89,7 @@ export default function TicketModal({ eventId, onClose }: { eventId: number; onC
         {error ? <p className="ticket-error" role="alert">{error}</p> : null}
         {!payload && !error ? <p className="ticket-loading">Carregando ingresso…</p> : null}
         {payload && ticket ? <>
+          {payload.event.bannerUrl ? <img className="ticket-banner" src={payload.event.bannerUrl} alt="" /> : null}
           <h2>{payload.event.title}</h2>
           <p className="ticket-when">{new Date(payload.event.startsAt).toLocaleString("pt-BR", { dateStyle: "full", timeStyle: "short" })}{payload.event.locationName ? ` · ${payload.event.locationName}` : ""}</p>
           {payload.tickets.length > 1 ? <div className="ticket-tabs" role="tablist" aria-label="Ingressos deste evento">

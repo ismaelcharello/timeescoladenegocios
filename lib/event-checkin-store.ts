@@ -83,7 +83,7 @@ async function removeLegacyDuplicates(eventId: number) {
   }
 }
 
-function eventSummaryFromRows(rows: Array<{ attendeeType: "member" | "guest"; status: "expected" | "present" | "absent" | "cancelled"; addedAtDoor: boolean }>) {
+export function eventSummaryFromRows(rows: Array<{ attendeeType: "member" | "guest"; status: "expected" | "present" | "absent" | "cancelled"; addedAtDoor: boolean }>) {
   return calculateCheckInSummary(rows);
 }
 

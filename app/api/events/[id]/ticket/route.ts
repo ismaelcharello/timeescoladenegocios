@@ -51,7 +51,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   })));
 
   return Response.json({
-    event: { id: event.id, title: event.title, startsAt: event.startsAt, locationName: event.locationName, city: event.city },
+    event: { id: event.id, title: event.title, startsAt: event.startsAt, locationName: event.locationName, city: event.city, bannerUrl: event.bannerUrl },
     tickets,
   }, { headers: { "Cache-Control": "private, no-store" } });
 }

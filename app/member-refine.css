@@ -811,6 +811,7 @@ html[data-resolved="light"] .member-app .reference-event-body > div > b {
 .ticket-sheet > header { display: flex; align-items: center; justify-content: space-between; }
 .ticket-sheet > header span { color: var(--link); font-size: var(--fs-xs, 0.75rem); font-weight: 700; letter-spacing: 0.14em; }
 .ticket-sheet > header button { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: transparent; color: var(--text); cursor: pointer; }
+.ticket-banner { display: block; width: calc(100% + 40px); margin: -20px -20px 0; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 20px 20px 0 0; }
 .ticket-sheet h2 { margin: 0; font-size: var(--fs-lg, 1.25rem); line-height: 1.2; }
 .ticket-when { margin: 0; color: var(--text-muted); font-size: var(--fs-sm, 0.875rem); }
 .ticket-qr { width: min(260px, 100%); height: auto; margin: var(--s-2, 8px) auto; border-radius: 12px; }

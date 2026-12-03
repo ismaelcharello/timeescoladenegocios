@@ -257,6 +257,87 @@ function dateTimeInput(value: string | null) {
   return new Date(date.getTime() - offset).toISOString().slice(0, 16);
 }
 
+type EventTeamMember = { id: number; eventId: number; memberEmail: string; role: "organizer" | "checkin" | "partner"; addedByEmail: string; createdAt: string };
+
+const EVENT_ROLE_LABEL: Record<EventTeamMember["role"], string> = { organizer: "Organizador", checkin: "Check-in", partner: "Sócio" };
+
+/**
+ * Quem organiza, faz check-in ou acompanha um evento como sócio — por
+ * E-MAIL, só NESTE evento (lib/event-collaborators.ts). Admin e coordenação
+ * (app_roles) sempre têm acesso a tudo e não precisam aparecer aqui.
+ */
+function EventTeamPanel({ eventId }: { eventId: number }) {
+  const [items, setItems] = useState<EventTeamMember[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<EventTeamMember["role"]>("checkin");
+  const [saving, setSaving] = useState(false);
+
+  async function load() {
+    setLoading(true); setError("");
+    try {
+      const response = await fetch(`/api/admin/events/${eventId}/collaborators`, { cache: "no-store" });
+      const payload = await response.json() as { collaborators?: EventTeamMember[]; error?: string };
+      if (!response.ok) throw new Error(payload.error ?? "Não foi possível carregar a equipe.");
+      setItems(payload.collaborators ?? []);
+    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Falha ao carregar a equipe."); }
+    finally { setLoading(false); }
+  }
+
+  useEffect(() => {
+    let active = true;
+    void fetch(`/api/admin/events/${eventId}/collaborators`, { cache: "no-store" }).then(async (response) => {
+      const payload = await response.json() as { collaborators?: EventTeamMember[]; error?: string };
+      if (!response.ok) throw new Error(payload.error ?? "Não foi possível carregar a equipe.");
+      if (active) setItems(payload.collaborators ?? []);
+    }).catch((requestError) => { if (active) setError(requestError instanceof Error ? requestError.message : "Falha ao carregar a equipe."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [eventId]);
+
+  async function addMember(formEvent: FormEvent<HTMLFormElement>) {
+    formEvent.preventDefault();
+    if (!email.trim()) return;
+    setSaving(true); setError("");
+    try {
+      const response = await fetch(`/api/admin/events/${eventId}/collaborators`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: email.trim(), role }) });
+      const payload = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(payload.error ?? "Não foi possível adicionar.");
+      setEmail(""); await load();
+    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Não foi possível adicionar."); }
+    finally { setSaving(false); }
+  }
+
+  async function removeMember(collaboratorId: number) {
+    setSaving(true); setError("");
+    try {
+      const response = await fetch(`/api/admin/events/${eventId}/collaborators`, { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ collaboratorId }) });
+      const payload = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(payload.error ?? "Não foi possível remover.");
+      await load();
+    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Não foi possível remover."); }
+    finally { setSaving(false); }
+  }
+
+  return <section className="admin-surface-light event-team-panel" aria-label="Equipe do evento">
+    <header><div><span>EQUIPE DO EVENTO</span><h3>Quem organiza, faz check-in ou acompanha como sócio</h3></div></header>
+    {error ? <div className="real-inline-error" role="alert">{error}</div> : null}
+    <form className="event-team-add" onSubmit={addMember}>
+      <input type="email" required placeholder="e-mail@exemplo.com" value={email} onChange={(event) => setEmail(event.target.value)} disabled={saving} aria-label="E-mail do colaborador" />
+      <select value={role} onChange={(event) => setRole(event.target.value as EventTeamMember["role"])} disabled={saving} aria-label="Papel do colaborador">
+        <option value="organizer">Organizador</option>
+        <option value="checkin">Check-in</option>
+        <option value="partner">Sócio</option>
+      </select>
+      <button className="admin-primary-button" type="submit" disabled={saving || !email.trim()}>{saving ? "Adicionando…" : "Adicionar"}</button>
+    </form>
+    {loading ? <AdminLoading label="Carregando equipe…" /> : items.length ? <ul className="event-team-list">
+      {items.map((member) => <li key={member.id}><span>{member.memberEmail}</span><b className={`event-team-role role-${member.role}`}>{EVENT_ROLE_LABEL[member.role]}</b><button type="button" disabled={saving} onClick={() => void removeMember(member.id)} aria-label={`Remover ${member.memberEmail} da equipe`}>Remover</button></li>)}
+    </ul> : <p className="event-checkin-report-hint">Nenhum colaborador adicionado ainda. Admin e coordenação sempre têm acesso a todos os eventos.</p>}
+  </section>;
+}
+
 function EventsAdmin() {
   const [items, setItems] = useState<ManagedEvent[]>([]);
   const [loading, setLoading] = useState(true);
@@ -346,6 +427,7 @@ function EventsAdmin() {
       <label className="admin-event-banner-upload"><span>Capa do evento</span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadBanner(file); }} />{draft.bannerUrl ? <img src={draft.bannerUrl} alt="Prévia da capa do evento" /> : <small>Nenhuma capa enviada.</small>}</label>
       <footer><button type="button" onClick={() => setDraft(null)}>Cancelar</button><button className="admin-primary-button" disabled={saving}>{saving ? "Salvando…" : "Salvar evento"}</button></footer>
     </form> : null}
+    {draft?.id ? <EventTeamPanel key={draft.id} eventId={draft.id} /> : null}
     {!loading ? <section className="admin-events-list">
       {items.map((event) => <article className="admin-surface-light" key={event.id}>
         <div><span>{statusLabel(event.status).toUpperCase()}</span><h3>{event.title}</h3><p>{formatDate(event.startsAt)} · {event.summary.expected} inscritos · {event.capacity ? `${event.capacity} vagas` : "sem limite"}</p></div>

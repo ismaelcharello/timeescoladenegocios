@@ -632,6 +632,28 @@ export const events = sqliteTable(
   ],
 );
 
+export const eventCollaborators = sqliteTable(
+  "event_collaborators",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    eventId: integer("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    // E-mail, não FK para members: um colaborador pode ser convidado antes de
+    // existir uma linha em `members` (ele só nasce no onboarding do membro).
+    // A autorização casa pelo e-mail da identidade autenticada.
+    memberEmail: text("member_email").notNull(),
+    role: text("role", { enum: ["organizer", "checkin", "partner"] }).notNull(),
+    addedByEmail: text("added_by_email").notNull().default(""),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    uniqueIndex("event_collaborators_unique").on(table.eventId, table.memberEmail),
+    index("event_collaborators_event_idx").on(table.eventId),
+    index("event_collaborators_email_idx").on(table.memberEmail),
+  ],
+);
+
 /**
  * Convidados existem independentemente de um evento para que o histórico de
  * presença e o anfitrião original sejam preservados caso a pessoa vire membro.

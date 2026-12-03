@@ -13,6 +13,7 @@ import { eventAttendees } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { resolveTicketSecret, verifyTicket } from "@/lib/event-ticket";
 import { decideScan, type ScanAttendee } from "@/lib/event-ticket-scan";
+import { getEventAccess } from "@/lib/event-collaborators";
 
 export const dynamic = "force-dynamic";
 
@@ -21,17 +22,23 @@ function eventIdFrom(value: string) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-async function authorize(request: Request) {
+/**
+ * Autoriza o console de check-in de UM evento: acesso global (coordenação de
+ * app_roles) ou papel `organizer`/`checkin` NESTE evento (lib/event-collaborators.ts).
+ * Um `partner` (sócio) chega até aqui negado — ele vê relatório, não check-in.
+ */
+async function authorize(request: Request, eventId: number) {
   const identity = await getRequestIdentity(request);
-  return identity?.canManageEvents ? identity : null;
+  const access = await getEventAccess(identity, eventId);
+  return access.canCheckIn ? identity : null;
 }
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const identity = await authorize(request);
-  if (!identity) return Response.json({ error: "Acesso de coordenação de eventos necessário." }, { status: 403 });
   const { id } = await params;
   const eventId = eventIdFrom(id);
   if (!eventId) return Response.json({ error: "Evento inválido." }, { status: 400 });
+  const identity = await authorize(request, eventId);
+  if (!identity) return Response.json({ error: "Acesso de coordenação ou de check-in deste evento é necessário." }, { status: 403 });
   try {
     const event = await getCheckInEvent(eventId);
     if (!event) return Response.json({ error: "Evento não encontrado." }, { status: 404 });
@@ -43,11 +50,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const identity = await authorize(request);
-  if (!identity) return Response.json({ error: "Acesso de coordenação de eventos necessário." }, { status: 403 });
   const { id } = await params;
   const eventId = eventIdFrom(id);
   if (!eventId) return Response.json({ error: "Evento inválido." }, { status: 400 });
+  const identity = await authorize(request, eventId);
+  if (!identity) return Response.json({ error: "Acesso de coordenação ou de check-in deste evento é necessário." }, { status: 403 });
 
   try {
     const payload = await request.json() as { action?: string; attendeeId?: number } & Record<string, unknown>;
