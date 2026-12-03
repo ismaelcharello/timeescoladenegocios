@@ -4546,6 +4546,21 @@ html[data-resolved="light"] .member-app .real-continue-learning > button span {
 .event-checkin-summary strong { display: block; margin: 8px 0 4px; color: #19172a; font-size: 31px; letter-spacing: -.045em; line-height: 1; }
 .event-checkin-summary strong b { color: #5a576a; font-size: 16px; font-weight: 750; }
 .event-checkin-summary small { display: block; overflow: hidden; color: #59566a; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.event-checkin-hourly {
+  margin-bottom: 18px;
+  padding: 18px;
+  border: 1px solid #deddea;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(22,20,41,.035);
+}
+.event-checkin-hourly header span { display: block; color: #615e74; font-size: 11px; font-weight: 900; letter-spacing: .08em; }
+.event-checkin-hourly header h2 { margin: 4px 0 16px; color: #19172a; font-size: 17px; font-weight: 800; }
+.event-checkin-hourly-bars { display: flex; align-items: flex-end; gap: 10px; min-height: 96px; overflow-x: auto; }
+.event-checkin-hourly-bar { display: flex; flex: 1 0 44px; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 44px; height: 96px; }
+.event-checkin-hourly-count { margin-bottom: 4px; color: #19172a; font-size: 13px; font-weight: 800; }
+.event-checkin-hourly-fill { width: 100%; max-width: 34px; min-height: 6px; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, #a100ff, #6f2bd6); }
+.event-checkin-hourly-label { margin-top: 6px; color: #615e74; font-size: 12px; font-weight: 700; }
 .event-checkin-notice,
 .event-checkin-error {
   margin: 0 0 16px;

@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   calculateCheckInSummary,
   canConfirmArrival,
+  checkInsByHour,
   matchesParticipantSearch,
   restoreStatusFromHistory,
 } from "../lib/event-checkin.js";
@@ -29,6 +30,28 @@ test("check-in e desfazer seguem transições auditáveis", () => {
   assert.equal(canConfirmArrival("cancelled"), false);
   assert.equal(restoreStatusFromHistory([{ previousStatus: "absent", newStatus: "present" }]), "absent");
   assert.equal(restoreStatusFromHistory([]), "expected");
+});
+
+test("o fluxo de entrada agrupa só chegadas confirmadas por hora, em ordem", () => {
+  // Datas construídas por componentes locais (não ISO/UTC): a função lê a hora
+  // do relógio local do navegador da portaria, e o teste precisa valer em
+  // qualquer fuso horário onde rodar.
+  const buckets = checkInsByHour([
+    { status: "present", checkedInAt: new Date(2026, 11, 3, 19, 10).toISOString() },
+    { status: "present", checkedInAt: new Date(2026, 11, 3, 19, 40).toISOString() },
+    { status: "present", checkedInAt: new Date(2026, 11, 3, 20, 5).toISOString() },
+    { status: "expected", checkedInAt: null },
+    { status: "absent", checkedInAt: new Date(2026, 11, 3, 18, 0).toISOString() },
+  ]);
+  assert.deepEqual(buckets.map((bucket) => bucket.hour), [19, 20]);
+  assert.deepEqual(buckets.map((bucket) => bucket.count), [2, 1]);
+  assert.equal(buckets[0].share, 1);
+  assert.equal(buckets[1].share, 0.5);
+});
+
+test("sem nenhuma chegada confirmada, o fluxo de entrada vem vazio", () => {
+  assert.deepEqual(checkInsByHour([]), []);
+  assert.deepEqual(checkInsByHour([{ status: "expected", checkedInAt: null }]), []);
 });
 
 
