@@ -285,3 +285,28 @@
   color: var(--text);
   border-color: var(--border-strong);
 }
+
+/* =================================================================
+   Parte 4 — Lista de eventos no tablet (768-900px)
+   platform.css (~linha 5489) fixa `.admin-events-list > article` em 3
+   colunas (título, contadores ≥210px, ações) sem nenhum @media acima de
+   720px. Entre 721 e 900px — a faixa de tablet, onde a navegação já virou
+   barra inferior em vez de sidebar — sobra pouco espaço pro título depois
+   dos contadores e dos 4 botões de ação, e ele quebra palavra por palavra.
+   900px é o breakpoint de tablet já usado no resto do arquivo (ex.: linha
+   2153). Mesma técnica de sempre: reescreve o seletor existente depois que
+   platform.css carrega, sem tocar nele. */
+@media (max-width: 900px) {
+  .admin-app .admin-events-list > article {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-app .admin-events-list h3 {
+    font-size: clamp(22px, 6vw, 28px);
+  }
+  .admin-app .admin-event-breakdown {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-app .admin-events-list a {
+    width: 100%;
+  }
+}
