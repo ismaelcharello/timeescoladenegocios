@@ -153,8 +153,7 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       escuro — CONFIRMADO que é intencional (comentário em platform.css ~4235: "rede de contraste
       final", aplicada a propósito em todos os formulários do admin que não têm override próprio).
       Não mexer nisso sem pedido explícito.
-      FALTA: diretório de membros (depende de Supabase remoto, não testável em dev local — ver
-      `lib/dev-identity.ts`), 1440px desktop fora de ouvidoria; estados vazio/carregando/erro/offline
+      FALTA: 1440px desktop fora de ouvidoria e membros; estados vazio/carregando/erro/offline
       por tela (item B.3 do plano, ainda não iniciado). tsc/lint/`test:critical` 154/154 verdes em
       cada fix. `main` LOCAL segue à frente de `origin/main` (ver item 17) — dono roda o push quando
       puder.
@@ -173,6 +172,14 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       Reconferido em 1440px (linhas 62px, sem sobreposição — medido via `getBoundingClientRect`) e
       768px (sem regressão no scroll horizontal já existente). Eventos e Cursos e aulas também
       conferidos em 1440px nesta rodada, limpos.
+      2026-12-04 (autopilot, 2ª rodada): CORREÇÃO DE DOCUMENTAÇÃO — o comentário em
+      `lib/dev-identity.ts` dizia que o diretório de membros (`/app/membros`) não seria testável em
+      dev local por depender do Supabase remoto. Isso está desatualizado/incorreto: logado como
+      `membro` via `GET /dev/login?como=membro`, `/app/membros` renderiza normalmente com 8 perfis
+      demo (`Ana Contábil [DEMO]`, `Bruno Tráfego [DEMO]` etc.) e permite abrir o perfil completo de
+      cada um. Varredura feita: diretório (busca, filtros, grade de cards) e página de perfil
+      individual, em 768px e 1440px, claro e escuro — tudo limpo, sem sobreposição, bom contraste,
+      nenhum fix necessário. Diretório de membros sai da lista de pendências de varredura.
 - [ ] 8. **Varredura visual das rotas internas**: as 8 rotas de membro + admin nunca foram vistas
       renderizadas (todas as etapas 1–6 foram validadas por renderização estática). Precisa de
       sessão: o login do dono funciona no navegador dele.
