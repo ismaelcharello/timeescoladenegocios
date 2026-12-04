@@ -1,6 +1,46 @@
-# HANDOFF – TIME Escola de Negócios (atualizado 2026-12-03)
+# HANDOFF – TIME Escola de Negócios (atualizado 2026-12-04)
 
 Dono: Ismael (português; iniciante em Git/Terminal; TDAH: passos curtos e objetivos). Autorizou seguir sem perguntar nas etapas abaixo. Continua proibido: digitar senhas/chaves, criar contas, mexer em DNS/nameservers sem o login dele, pagamentos.
+
+## 🤖 Contrato do autopilot (criado 2026-12-04, pedido do dono: "crie um autopilot pra tocar sem eu precisar estar aqui pra aprovar")
+
+Vale para QUALQUER sessão (Claude Code) que retomar este projeto, não só a que escreveu isto.
+
+**Autorização já dada (2026-11-16 + 2026-12-03, "pode dar sequencia pra gente finalizar e deixar o
+pagamento por ultimo")**: continuar sozinho pelas Fases B, C e D do `docs/PLANO-DE-ACAO.md`, sem
+parar para perguntar, incluindo:
+- Varredura visual/responsiva (390/768/1440px, 2 temas), achar e corrigir bugs reais de CSS/UX.
+- Editar código, rodar `tsc`/lint/`test:critical`, commitar.
+- `git push` para branch de **feature/backup** (nunca `origin/main` direto) e merge `--ff-only` no
+  `main` LOCAL.
+- Atualizar `docs/PLANO-DE-ACAO.md`, este `HANDOFF.md` e o cofre (Segundo Cérebro) a cada fix real.
+- Tutorial no produto (Fase C) e segurança contínua (Fase D: ler relatórios de CSP, rate limit,
+  Zod, auditoria de upload) — desde que não toquem em segredos/produção.
+
+**Trava que NENHUMA sessão pode contornar, autopilot ou não** (classificador de permissão do
+Claude Code + regras de segurança do agente — não é falta de autorização do dono, é limite técnico
+do próprio Claude Code):
+- `git push origin main` (publicar em produção). Fica sempre pendente para o dono rodar, ou pedir
+  explicitamente na hora.
+- Rodar qualquer migração no D1 de **produção** (`--remote`), mesmo que já testada no D1 local.
+- Qualquer coisa de Stripe/pagamento, mesmo só preparar: fica para o fim, por pedido do dono.
+- DNS/domínio, criar contas/credenciais, digitar senha ou chave em qualquer campo.
+- Qualquer ação "precisa de permissão explícita" das regras do agente (deletar algo permanente,
+  publicar, enviar mensagem em nome do dono) continua pedindo confirmação mesmo em autopilot.
+
+**Quando uma sessão autopilot bate numa dessas travas**: registra o que está pronto e pendente
+aqui (como o item 17/18 abaixo já fazem) e segue para o próximo item que NÃO depende disso. Nunca
+fica girando em loop tentando de novo a mesma ação bloqueada.
+
+**Mecanismo de retomada sozinha**: `CronCreate` (recorrente, dispara dentro desta sessão do app
+Claude Code) — só funciona enquanto o app estiver aberto, e expira em 30 dias. Se a sessão foi
+compactada/reiniciada, a próxima retomada deve ler este HANDOFF (e o `docs/PLANO-DE-ACAO.md`) antes
+de continuar — é exatamente para isso que os dois são mantidos atualizados a cada fix.
+
+**Para autopilot de verdade (sem precisar o app aberto)**: só dá com uma sessão/rotina na nuvem
+(skill `schedule`), que parte do que estiver em `origin/main` no GitHub — por isso o push em
+`origin/main` pendente (ver acima) importa: enquanto não for feito, uma sessão na nuvem não vê este
+trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
 
 ## Estado atual (no ar)
 - Worker Cloudflare `timeescoladenegocios` em https://timeescoladenegocios.icschool-contato.workers.dev (deploy automático a cada push na `main`; leva ~100 s).
