@@ -164,6 +164,15 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       dados profissionais). Tudo limpo, claro e escuro; nenhum fix necessário desta vez. Login de
       teste pelo dev: `GET /dev/login?como=membro&retorno=/app` (chave é `membro`/`novato`/`admin`,
       não o e-mail — ver `lib/dev-identity.ts`).
+      2026-12-04 (autopilot): 4º bug real achado, agora em 1440px — a tabela de Membros tem 7 itens
+      por linha (nome, acesso, tempo, progresso, última atividade, **Validade**, Eventos), mas
+      platform.css só define 6 colunas na grade; o botão Validade (`changeExpiry`) foi adicionado
+      depois sem atualizar isso. O 7º item (Eventos) transbordava pra uma linha implícita por baixo
+      da linha 1, sobrepondo "aulas concluídas"/"Sem acesso registrado" e espremendo "Validade" em
+      26px. Fix em `admin-refine.css` (grade de 7 colunas, só acima de 560px) — commit `0b73412`.
+      Reconferido em 1440px (linhas 62px, sem sobreposição — medido via `getBoundingClientRect`) e
+      768px (sem regressão no scroll horizontal já existente). Eventos e Cursos e aulas também
+      conferidos em 1440px nesta rodada, limpos.
 - [ ] 8. **Varredura visual das rotas internas**: as 8 rotas de membro + admin nunca foram vistas
       renderizadas (todas as etapas 1–6 foram validadas por renderização estática). Precisa de
       sessão: o login do dono funciona no navegador dele.
