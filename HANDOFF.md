@@ -153,11 +153,17 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       escuro — CONFIRMADO que é intencional (comentário em platform.css ~4235: "rede de contraste
       final", aplicada a propósito em todos os formulários do admin que não têm override próprio).
       Não mexer nisso sem pedido explícito.
-      FALTA: a maior parte das telas de membro (perfil, cursos, conexões, diretório) em 768px e em
-      ambos os temas; 1440px desktop fora de ouvidoria; estados vazio/carregando/erro/offline por
-      tela (item B.3 do plano, ainda não iniciado). tsc/lint/`test:critical` 154/154 verdes em cada
-      fix. `main` LOCAL segue à frente de `origin/main` (ver item 17) — dono roda o push quando
+      FALTA: diretório de membros (depende de Supabase remoto, não testável em dev local — ver
+      `lib/dev-identity.ts`), 1440px desktop fora de ouvidoria; estados vazio/carregando/erro/offline
+      por tela (item B.3 do plano, ainda não iniciado). tsc/lint/`test:critical` 154/154 verdes em
+      cada fix. `main` LOCAL segue à frente de `origin/main` (ver item 17) — dono roda o push quando
       puder.
+      2026-12-04: telas de MEMBRO em 768px, dois temas — Início, Cursos (carrossel com "espiada" de
+      card é affordance de scroll, não bug), Conexões/TIME Match (cards reais com % de
+      compatibilidade), assistente de perfil `/app/cadastro` (etapas 1 e 2 — foto, dados pessoais,
+      dados profissionais). Tudo limpo, claro e escuro; nenhum fix necessário desta vez. Login de
+      teste pelo dev: `GET /dev/login?como=membro&retorno=/app` (chave é `membro`/`novato`/`admin`,
+      não o e-mail — ver `lib/dev-identity.ts`).
 - [ ] 8. **Varredura visual das rotas internas**: as 8 rotas de membro + admin nunca foram vistas
       renderizadas (todas as etapas 1–6 foram validadas por renderização estática). Precisa de
       sessão: o login do dono funciona no navegador dele.
