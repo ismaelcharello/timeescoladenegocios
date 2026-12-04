@@ -310,3 +310,27 @@
     width: 100%;
   }
 }
+
+/* =================================================================
+   Parte 5 — Tabela de Membros: 7 itens numa grade de 6 colunas
+   platform.css (~linha 1647) define `.member-table-header,
+   .member-table-row { grid-template-columns: 1.5fr 0.7fr 0.55fr 0.8fr
+   0.55fr 26px }` — 6 trilhas. O botão "Validade" (`changeExpiry`) foi
+   adicionado depois ao JSX sem atualizar essa grade: a linha tem 7 filhos
+   (nome, acesso, tempo, progresso, última atividade, Validade, Eventos).
+   O 7º item (Eventos) transborda para uma linha implícita dentro do
+   próprio `.member-table-row`, por baixo do conteúdo da linha 1 — e o
+   "Validade" fica espremido nos 26px que sobraram pro que antes era só
+   um link. Confirmado ao vivo em 1440px: texto de "aulas concluídas" e
+   "Sem acesso registrado" sobrepostos, "Validade" cortado.
+   Nenhuma classe `.admin-app` aqui porque o seletor original também não
+   tem — mesma especificidade (0,1,0), vence por carregar depois. Só vale
+   acima de 560px: abaixo disso platform.css já troca para o cartão
+   empilhado (`grid-template-columns: 1fr auto`), que não tem esse
+   problema. */
+@media (min-width: 561px) {
+  .member-table-header,
+  .member-table-row {
+    grid-template-columns: 1.5fr 0.7fr 0.55fr 0.8fr 0.55fr minmax(84px, auto) minmax(84px, auto);
+  }
+}
