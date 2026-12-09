@@ -214,6 +214,17 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       FALTA do item B.1: 1440px em `/app/cadastro` (assistente de perfil), Clube de Benefícios e
       Ouvidoria do lado do MEMBRO (só o admin dessas duas foi confirmado); 390px em algumas telas
       do admin ainda não conferidas nesse breakpoint específico.
+      2026-12-09 (autopilot, 4ª rodada): MARCO — varredura de 1440px concluída em toda a plataforma.
+      Conferidas nesta rodada, claro e escuro: `/app/cadastro` (as 5 etapas do assistente — Dados
+      pessoais, Informações profissionais, Sobre a empresa, Conexões desejadas, Revisão; a barra
+      lateral com a marca fica sempre escura por design, só o conteúdo segue o tema — confirmado
+      que é intencional, não bug), Clube de Benefícios (membro) e Ouvidoria (membro). Tudo limpo,
+      nenhum bug novo. Com isso, 1440px está confirmado em: as 10 telas do admin + Início, Cursos,
+      Conexões, diretório de Empresários (e perfil individual), cadastro, Benefícios e Ouvidoria do
+      lado do membro. Resta do item B.1 (menor): 390px em algumas telas do admin ainda não
+      conferidas nesse breakpoint específico, e telas de membro ainda não vistas em nenhum
+      breakpoint fino (Comunidade, Eventos do lado do membro). Próximo: fechar esses últimos
+      ângulos de B.1, depois avançar para B.3 (estados vazio/carregando/erro/offline) ou Fase C.
 - [ ] 8. **Varredura visual das rotas internas**: as 8 rotas de membro + admin nunca foram vistas
       renderizadas (todas as etapas 1–6 foram validadas por renderização estática). Precisa de
       sessão: o login do dono funciona no navegador dele.

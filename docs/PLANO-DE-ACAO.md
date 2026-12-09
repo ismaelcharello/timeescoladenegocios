@@ -9,12 +9,12 @@ fluxo e confere o resultado**. Nada é marcado pronto por leitura de código.
 |---|---|---|
 | Landing, login, cadastro, PWA (instalação, offline, ícones) | ✅ no ar | `viewports`, `acessibilidade`, `carregamento` |
 | Cursos (catálogo, player, vídeo Vimeo/YouTube não listado) | ✅ pronto, escola em "Em breve" até haver conteúdo | `area-interna` |
-| Perfil em dois níveis (essencial libera, completo lista) | ✅ | `essential-profile` |
+| Perfil em dois níveis (essencial libera, completo lista) | ✅; assistente `/app/cadastro` (5 etapas) confirmado em 1440px (claro/escuro) e nas etapas 1-2 em 768px | `essential-profile`, varredura 2026-12-09 |
 | **Match** (motor + reciprocidade + tela explicável) | ✅ local, com substituto do Supabase | prova de ponta a ponta 2026-11-16 |
 | Diretório e perfil público | ✅ local | idem |
 | Comunidade (postar, curtir, comentar, denunciar, aviso oficial) | ✅ backend provado; tela sem varredura visual fina | API |
 | Eventos: inscrição, vagas, convidados, **ingresso QR offline**, portaria, relatório, **papéis por evento** | ✅ | `area-interna` (ingresso), sonda 2026-12-03 |
-| Ouvidoria, Benefícios | ✅ backend; tela básica | API |
+| Ouvidoria, Benefícios (lado do membro) | ✅ backend; telas confirmadas em 1440px, claro e escuro | API, varredura 2026-12-09 |
 | Admin: visão geral, cursos, eventos, membros, comunidade, benefícios, ouvidoria, tutor IA, assinaturas, configurações | ◐ funciona; varredura de 1440px concluída nas 10 telas (ver HANDOFF item 18); falta 390px em algumas e o tutorial | capturas 2026-10-29, varredura 2026-12-09 |
 | Podcasts, Tutor IA, Conquistas | ⏸ **Em breve** por decisão do dono (nav, página e API fechadas) | `area-interna` |
 | Segurança do Worker (HSTS, nosniff, anti-iframe, Permissions, CSP relatório, anti-CSRF) | ✅ | `security-headers`, `area-interna` |
