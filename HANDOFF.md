@@ -205,6 +205,15 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       completa. Resta do item B.1: 1440px nas telas de MEMBRO que só foram vistas em 768px (Início,
       Cursos, Conexões, cadastro, benefícios, ouvidoria) e 390px nas telas de admin ainda não
       conferidas nesse breakpoint específico.
+      2026-12-09 (autopilot, 3ª rodada): Início, Cursos e Conexões conferidas em 1440px, claro e
+      escuro — tudo limpo, nenhum fix necessário. No meio da checagem de Cursos (claro) um
+      screenshot pegou o cartão "Continue de onde parou" em transição de tema, com o gradiente
+      ainda não totalmente aplicado (parecia sem contraste); um segundo screenshot confirmou que é
+      só artefato de carregamento, não bug real — card renderiza com bom contraste assim que o tema
+      assenta.
+      FALTA do item B.1: 1440px em `/app/cadastro` (assistente de perfil), Clube de Benefícios e
+      Ouvidoria do lado do MEMBRO (só o admin dessas duas foi confirmado); 390px em algumas telas
+      do admin ainda não conferidas nesse breakpoint específico.
 - [ ] 8. **Varredura visual das rotas internas**: as 8 rotas de membro + admin nunca foram vistas
       renderizadas (todas as etapas 1–6 foram validadas por renderização estática). Precisa de
       sessão: o login do dono funciona no navegador dele.
