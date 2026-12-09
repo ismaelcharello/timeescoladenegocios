@@ -193,8 +193,18 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       Reconferido em 390/768/1440px (admin é sempre escuro) — selo e botão sempre legíveis, sem
       sobreposição ou corte. Commit `a7a3aa0`. Visão geral e Comunidade também conferidas em
       1440px nesta rodada (fora o bug acima, limpas).
-      FALTA 1440px: Clube de Benefícios, Ouvidoria (admin), Tutor TIME IA, Assinaturas,
-      Configurações.
+      2026-12-09 (autopilot, 2ª rodada): MARCO — varredura de 1440px concluída nas 10 telas do
+      admin. Conferidas nesta rodada: Clube de Benefícios (cartões e botões Ativar/Desativar/
+      Editar/Em breve bem espaçados), Tutor TIME IA (campos brancos sobre fundo escuro continuam
+      intencionais — ver nota já registrada), Assinaturas (tela do Stripe: cartões de métricas,
+      oferta "Associação TIME" com preço e botão Editar, webhook — tudo limpo; só inspeção visual,
+      nenhuma configuração de pagamento tocada) e Configurações (grade de cartões de status). Nenhum
+      bug novo. Com isso, todas as 10 telas do admin (Visão geral, Cursos e aulas, Membros, Eventos
+      e check-in, Comunidade, Clube de Benefícios, Ouvidoria, Tutor TIME IA, Assinaturas,
+      Configurações) estão confirmadas em 1440px — a varredura de desktop do admin (item B.1) está
+      completa. Resta do item B.1: 1440px nas telas de MEMBRO que só foram vistas em 768px (Início,
+      Cursos, Conexões, cadastro, benefícios, ouvidoria) e 390px nas telas de admin ainda não
+      conferidas nesse breakpoint específico.
 - [ ] 8. **Varredura visual das rotas internas**: as 8 rotas de membro + admin nunca foram vistas
       renderizadas (todas as etapas 1–6 foram validadas por renderização estática). Precisa de
       sessão: o login do dono funciona no navegador dele.

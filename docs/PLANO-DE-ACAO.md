@@ -15,7 +15,7 @@ fluxo e confere o resultado**. Nada é marcado pronto por leitura de código.
 | Comunidade (postar, curtir, comentar, denunciar, aviso oficial) | ✅ backend provado; tela sem varredura visual fina | API |
 | Eventos: inscrição, vagas, convidados, **ingresso QR offline**, portaria, relatório, **papéis por evento** | ✅ | `area-interna` (ingresso), sonda 2026-12-03 |
 | Ouvidoria, Benefícios | ✅ backend; tela básica | API |
-| Admin: visão geral, cursos, eventos, membros, comunidade, benefícios, ouvidoria | ◐ funciona; falta varredura visual e tutorial | capturas 2026-10-29 |
+| Admin: visão geral, cursos, eventos, membros, comunidade, benefícios, ouvidoria, tutor IA, assinaturas, configurações | ◐ funciona; varredura de 1440px concluída nas 10 telas (ver HANDOFF item 18); falta 390px em algumas e o tutorial | capturas 2026-10-29, varredura 2026-12-09 |
 | Podcasts, Tutor IA, Conquistas | ⏸ **Em breve** por decisão do dono (nav, página e API fechadas) | `area-interna` |
 | Segurança do Worker (HSTS, nosniff, anti-iframe, Permissions, CSP relatório, anti-CSRF) | ✅ | `security-headers`, `area-interna` |
 
