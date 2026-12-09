@@ -180,6 +180,21 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       cada um. Varredura feita: diretório (busca, filtros, grade de cards) e página de perfil
       individual, em 768px e 1440px, claro e escuro — tudo limpo, sem sobreposição, bom contraste,
       nenhum fix necessário. Diretório de membros sai da lista de pendências de varredura.
+      2026-12-09 (autopilot): 5º bug real achado, na varredura de 1440px do admin — Comunidade
+      (listas de moderação de Publicações e Comentários). `platform.css` define
+      `.recent-admin-posts article` com grade de 5 colunas (34px 1fr 42px 42px 22px), mas cada
+      linha só tem 4 filhos (avatar, conteúdo, selo `published`/`hidden`, botão
+      `Remover`/`Publicar`): selo e botão ficavam espremidos em 42px cada (precisam de ~65px e
+      ~94px), com a 5ª trilha de 22px sobrando sem uso. O botão (overflow:visible, texto de uma
+      palavra só) vazava da caixa e cobria o selo — "PUBLISHEDRemover" sobrepostos em 1440px. Em
+      ≤560px a grade original cai pra 3 colunas pros mesmos 4 filhos: selo cortado na borda do
+      cartão, botão caindo pra linha implícita. Fix em `admin-refine.css`: grade de 4 colunas com
+      largura real acima de 560px; abaixo disso, selo e botão empilhados em linha cheia cada.
+      Reconferido em 390/768/1440px (admin é sempre escuro) — selo e botão sempre legíveis, sem
+      sobreposição ou corte. Commit `a7a3aa0`. Visão geral e Comunidade também conferidas em
+      1440px nesta rodada (fora o bug acima, limpas).
+      FALTA 1440px: Clube de Benefícios, Ouvidoria (admin), Tutor TIME IA, Assinaturas,
+      Configurações.
 - [ ] 8. **Varredura visual das rotas internas**: as 8 rotas de membro + admin nunca foram vistas
       renderizadas (todas as etapas 1–6 foram validadas por renderização estática). Precisa de
       sessão: o login do dono funciona no navegador dele.
