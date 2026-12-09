@@ -334,3 +334,44 @@
     grid-template-columns: 1.5fr 0.7fr 0.55fr 0.8fr 0.55fr minmax(84px, auto) minmax(84px, auto);
   }
 }
+
+/* =================================================================
+   Parte 6 — Comunidade (admin): status/botão de moderação sobrepostos
+   platform.css (~linha 1867) define `.recent-admin-posts article {
+   grid-template-columns: 34px 1fr 42px 42px 22px }` para as listas de
+   moderação (Publicações e Comentários em Comunidade), com 5 trilhas —
+   mas cada <article> só tem 4 filhos (avatar, conteúdo, selo de status
+   `<b class="moderation-status">`, botão). O selo ("published"/"hidden",
+   até 65px) e o botão ("Remover"/"Publicar", até ~94px com padding)
+   ficam espremidos em 42px cada, com a 5ª trilha de 22px sobrando sem
+   uso. Como o botão tem `overflow: visible` e `white-space: normal` sem
+   quebra (palavra única), o texto vaza para fora da caixa e cobre o selo
+   ao lado — confirmado em 1440px ("PUBLISHEDRemover" sobrepostos,
+   medido via getBoundingClientRect/scrollWidth). Em ≤560px
+   (platform.css ~linha 2663) a grade vira `34px 1fr 22px` — só 3
+   trilhas para 4 filhos —, o selo estoura para fora do cartão (cortado
+   na borda direita) e o botão cai para uma linha implícita por baixo.
+   Fix: grade de 4 colunas com largura real para selo e botão no
+   desktop/tablet; no mobile, selo e botão ocupam a linha inteira cada
+   um, empilhados abaixo do conteúdo, em vez de espremer ao lado.
+   `.community-moderation-list` é exclusiva dessas duas listas
+   (admin-platform.tsx), sem outros usos a proteger. */
+.admin-app .community-moderation-list article {
+  grid-template-columns: 34px minmax(0, 1fr) 76px 104px;
+}
+
+@media (max-width: 560px) {
+  .admin-app .community-moderation-list article {
+    grid-template-columns: 34px minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  .admin-app .community-moderation-list article > b.moderation-status {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .admin-app .community-moderation-list article > button {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding-left: 0;
+  }
+}
