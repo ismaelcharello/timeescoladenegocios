@@ -589,6 +589,14 @@ html[data-resolved] .member-app.mf :is(
 ) :is(p, small, label, time, li) {
   color: var(--text-muted) !important;
 }
+/* platform.css (~linha 3969) fixa `.community-offer-details dd { color: #15172b }`
+   para o tema claro; sem este override, no tema escuro o valor (empresa, desconto,
+   validade etc.) fica quase invisível sobre o fundo escuro de --surface, já que
+   `dd` não está nas listas de `:is(...)` acima (confirmado via getComputedStyle:
+   texto rgb(21,23,43) sobre fundo rgb(13,16,51)). */
+html[data-resolved] .member-app.mf .community-offer-details dd {
+  color: var(--text) !important;
+}
 html[data-resolved] .member-app.mf :is(.community-composer-label, .rail-title span, .network-card > span) {
   color: var(--link);
   font-weight: 700;

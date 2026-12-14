@@ -225,6 +225,22 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       conferidas nesse breakpoint específico, e telas de membro ainda não vistas em nenhum
       breakpoint fino (Comunidade, Eventos do lado do membro). Próximo: fechar esses últimos
       ângulos de B.1, depois avançar para B.3 (estados vazio/carregando/erro/offline) ou Fase C.
+      2026-12-14 (autopilot, 5ª rodada): Comunidade (membro) conferida em 768px, claro e escuro —
+      achado e corrigido um 6º bug real: o cartão de "Oferta de teste" (tipo Ofertas dos membros)
+      tem valores (`<dd>`: empresa, desconto, validade etc.) com cor fixa escura
+      (`.community-offer-details dd { color: #15172b }`, platform.css ~linha 3969) para o tema
+      claro. No tema escuro, o fundo do cartão vira `var(--surface)` (escuro) via override em
+      member-refine.css, mas esse override só cobria `h1-h4/strong/b` e `p/small/label/time/li` —
+      `dd` ficou de fora, então o texto da cor original (quase preto) ficava ilegível sobre o fundo
+      escuro (confirmado via getComputedStyle: texto rgb(21,23,43) sobre fundo rgb(13,16,51), razão
+      de contraste ~1:1). Fix: adicionado `.community-offer-details dd { color: var(--text)
+      !important }` em member-refine.css. Verificado limpo em 768px e 1440px, claro e escuro, sem
+      regressão no tema claro. tsc/lint/test:critical (154/154) limpos. Commit nesta rodada.
+      Também confirmado (sem bug): a fileira de filtros de categoria ("Todos", "Oportunidades"...)
+      tem scroll horizontal intencional (`overflow-x: auto`, scrollWidth > clientWidth), mesmo
+      padrão já usado na tabela de Membros — não é um corte acidental.
+      FALTA do item B.1: Eventos do lado do membro ainda não vista em nenhum breakpoint fino; 390px
+      em algumas telas do admin ainda não conferidas nesse breakpoint específico.
 - [ ] 8. **Varredura visual das rotas internas**: as 8 rotas de membro + admin nunca foram vistas
       renderizadas (todas as etapas 1–6 foram validadas por renderização estática). Precisa de
       sessão: o login do dono funciona no navegador dele.
