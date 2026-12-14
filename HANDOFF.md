@@ -401,18 +401,30 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       na HostGator estava desatualizada (DNS do domínio é gerenciado pela HostGator, mas só o
       subdomínio `app` precisava do CNAME, que já existia — não precisou trocar nameservers nem
       mexer no domínio raiz, que segue servindo o site institucional e o e-mail Titan).
-- [ ] 14. **Login social (Google)**: adicionado em 2026-12-14 (pedido direto do dono) o botão
+- [x] 14. **Login social (Google)**: adicionado em 2026-12-14 (pedido direto do dono) o botão
       "Entrar/Criar conta com o Google" em `/entrar` e `/criar-conta` (não aparece no fluxo
       administrativo sem senha), via `supabase.auth.signInWithOAuth({ provider: "google" })`.
       Reaproveita a rota `app/auth/confirm/route.ts`, que já trata `exchangeCodeForSession` (PKCE) —
       nenhuma rota nova precisou ser criada. Logo do Google em SVG próprio de 4 cores
       (`GoogleLogo` em `app/(auth)/auth-form.tsx`), fora do sistema de ícones monocromático
       (`app/app/icons.tsx`) porque a marca não pode ser recolorida. Commit `825c05d`.
-      FALTA (só o dono, precisa de contas externas): (a) criar credencial OAuth no Google Cloud
-      Console (tipo "Aplicativo da Web", origem JS = `https://app.timeescoladenegocios.com.br`,
-      URI de redirecionamento = a URL de callback OAuth do projeto Supabase); (b) colar o Client
-      ID/Secret resultante em Authentication > Providers > Google no painel do Supabase. Até lá o
-      botão aparece mas o login falha com erro tratado (mensagem amigável, não quebra a tela).
+      2026-12-14 (autopilot, com autorização explícita do dono passo a passo): a parte que só o
+      dono podia fazer foi concluída nesta rodada. Criado o projeto "TIME Escola de Negócios" no
+      Google Cloud (conta `icschool.contato@gmail.com`), tela de consentimento OAuth configurada
+      (externo, nome/e-mail de suporte, domínio/homepage/privacidade/termos apontando para
+      `app.timeescoladenegocios.com.br`) e **publicada em produção** (só pede escopos básicos
+      email/profile/openid, então não precisa de verificação manual do Google). Credencial OAuth
+      "Aplicativo da Web" criada com origem JS `https://app.timeescoladenegocios.com.br` e URI de
+      redirecionamento `https://akjulbskcbuljakormst.supabase.co/auth/v1/callback`. Client ID/Secret
+      colados e salvos em Supabase > Authentication > Providers > Google (toggle habilitado).
+      Verificado ao vivo, fluxo completo: botão "Entrar com o Google" em `/entrar` → account chooser
+      real do Google → tela de consentimento (mostrando corretamente os links reais de privacidade/
+      termos da TIME) → redirecionado de volta com código de autorização trocado com sucesso. O
+      teste em localhost caiu na landing de produção/staging em vez de `/app` porque
+      `localhost:5173` não está na allowlist de Redirect URLs do Supabase (só
+      `timeescoladenegocios.icschool-contato.workers.dev`, `app.timeescoladenegocios.com.br` e o
+      deep link `timeescola://` estão lá) — comportamento esperado e correto de segurança, não um
+      bug; não alterei essa allowlist. Login social (Google) está pronto para uso real em produção.
       Apple (login social) não foi pedido ainda — decisão do dono, exige conta paga no Apple
       Developer (US$ 99/ano).
 
