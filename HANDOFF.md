@@ -46,6 +46,21 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
 - Worker Cloudflare `timeescoladenegocios` em https://timeescoladenegocios.icschool-contato.workers.dev (deploy automático a cada push na `main`; leva ~100 s).
 - `main` = `7dae148` (ou mais novo). Push funciona do Mac com o token pessoal salvo no Keychain.
 - D1 completo (benefits e ombudsman_messages criadas só com schema; NÃO rodar migrações 0014/0015/0016 inteiras: têm seed de staging). Secret `SUPABASE_SERVICE_ROLE_KEY` regravado; diretório de conexões OK.
+- **2026-12-14 (dono, com Claude Code acompanhando)**: `wrangler d1 migrations apply time-escola-db
+  --remote` falhava com `table community_posts already exists` porque o banco de produção foi
+  criado por fora do sistema de migrações do Wrangler — o schema já tinha tudo de 0000 a 0016
+  (confirmado tabela a tabela e coluna a coluna via `PRAGMA table_info`), mas a tabela de controle
+  `d1_migrations` estava **vazia**, então o Wrangler tentava reaplicar tudo desde o início. Fix:
+  inseridas manualmente as 17 linhas de nome em `d1_migrations` para 0000-0016 (só a tabela de
+  controle, nenhuma tabela de dados tocada), depois `wrangler d1 migrations apply --remote` aplicou
+  de verdade só a 0017 (`event_collaborators`), que faltava mesmo. Confirmado depois: `migrations
+  list` retorna "No migrations to apply", tabela `event_collaborators` existe, e os 3 confirms de
+  segurança — `community_posts`/`courses`/`events` com 0 linhas `homologacao@timeconnect.test` e
+  `offers` vazia — mostram que o seed de staging de 0014/0015/0016 **não** foi parar em produção
+  (migrações marcadas como aplicadas sem rodar seus INSERTs, que é o resultado desejado). Push para
+  `origin/main` (20 commits) também feito nesta mesma sessão, a pedido explícito do dono. Pendente
+  ainda: apontamento de DNS de `app.timeescoladenegocios.com.br` e deploy do Worker (ver item
+  correspondente no plano).
 - `SCHOOL_STATUS=coming_soon` em `wrangler.jsonc` (cursos ainda não prontos).
 - Design system: `docs/DESIGN-SYSTEM.md` (contrato), `app/design-tokens.css`, tema Automático/Claro/Escuro (`data-resolved`), shell único `app/app/member-frame.tsx`, ícones SVG `app/app/icons.tsx`, camadas de override `app/member-refine.css` e `app/landing-refine.css`.
 - Feito: landing (hero sóbrio, demo de busca em loop, revelação por IntersectionObserver), login/cadastro, área interna (Início, Cursos, Conexões, Empresários, Comunidade, Eventos, Benefícios, Ouvidoria), ícones SVG em todo o app.

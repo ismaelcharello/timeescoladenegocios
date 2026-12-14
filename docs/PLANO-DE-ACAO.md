@@ -23,7 +23,7 @@ fluxo e confere o resultado**. Nada é marcado pronto por leitura de código.
 
 ### A. Eventos no padrão Sympla — organizadores por evento ✅ CONCLUÍDA (2026-12-03)
 Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
-1. ✅ Tabela `event_collaborators (event_id, member_email, role: 'organizer'|'checkin'|'partner')`, migração `0017`. Provado: `tests/event-collaborators.test.ts` (5/5) + sonda de 20 asserções em 2026-12-03.
+1. ✅ Tabela `event_collaborators (event_id, member_email, role: 'organizer'|'checkin'|'partner')`, migração `0017`. Provado: `tests/event-collaborators.test.ts` (5/5) + sonda de 20 asserções em 2026-12-03. Migração aplicada no banco de **produção** (`--remote`) em 2026-12-14 pelo dono — ver nota em HANDOFF.md.
 2. ✅ Admin: no evento, painel "Equipe do evento" (`app/admin/admin-platform.tsx`) para adicionar/remover colaboradores por e-mail, com o papel.
 3. ✅ Portaria: quem é `checkin` (ou `organizer`) daquele evento entra no console de check-in **só dele**; quem não tem papel nenhum é negado.
 4. ✅ Papel `partner` (sócio): vê relatório e lista em modo só-leitura (`event-report-summary.tsx`), não faz check-in — testado explicitamente.
