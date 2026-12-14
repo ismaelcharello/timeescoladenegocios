@@ -44,7 +44,13 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
 ### D. Segurança (continuação)
 1. Ler os relatórios da CSP em produção (`/api/csp-report`) e trocá-la para bloqueante.
 2. Limite de requisições por IP/sessão nas APIs de escrita (comunidade, ouvidoria, uploads, tutor).
-3. Validação Zod nas 5 rotas que ainda não têm.
+3. Validação Zod nas 5 rotas que ainda não têm. ◐ EM ANDAMENTO (2026-12-14) — convertidas
+   `app/api/progress` e `app/api/lesson-experience` (ambas tinham checagem manual sólida, mas
+   `/api/progress` deixava `watchSeconds` sem teto superior — corrigido com Zod, limite de 24h por
+   requisição). As demais rotas sem Zod (`community`, `community/[id]`, `community/[id]/comments`,
+   `courses`, `events`, `member-profile`, `tutor`, `uploads`) já têm checagem manual equivalente
+   (limites de tamanho, enums, auth) — migrar para Zod é bom para consistência, mas não é mais um
+   buraco de segurança real como o watchSeconds era. Detalhes em HANDOFF.md.
 4. Auditoria de uploads: tipos permitidos por extensão **e** conteúdo, tamanho, nome aleatório (já parcialmente feito).
 5. `TICKET_SECRET` e segredos só no Worker (dono).
 

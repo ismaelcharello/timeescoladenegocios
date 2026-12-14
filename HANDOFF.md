@@ -427,6 +427,26 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       bug; não alterei essa allowlist. Login social (Google) está pronto para uso real em produção.
       Apple (login social) não foi pedido ainda — decisão do dono, exige conta paga no Apple
       Developer (US$ 99/ano).
+- [~] 19. **Fase D — segurança: validação Zod nas rotas de escrita** (2026-12-14, autopilot,
+      commit `9851623`). Fase B estava razoavelmente completa (itens 1 e 3 de
+      `docs/PLANO-DE-ACAO.md` fechados; só sobra o item 2, unificar CSS legado de
+      admin/comunidade/benefícios/ouvidoria, não bloqueante), então avancei para a Fase D por ser
+      a próxima da ordem do contrato (nunca Stripe). Revisei as ~20 rotas de API com POST/PUT/PATCH/
+      DELETE e achei que a maioria já tem validação manual sólida (limites de tamanho, `Number.isInteger`,
+      enums fechados, auth antes de tocar no banco) — não são buracos reais, só não usam Zod
+      literalmente. Achei UM problema real: `app/api/progress` deixava `watchSeconds` sem teto
+      superior (só `Math.max(0, ...)`, sem limite de cima); como o upsert usa
+      `max(watch_seconds, excluded.watch_seconds)`, um valor absurdo gravado uma vez persistiria
+      como máximo para sempre. Convertido `app/api/progress` e `app/api/lesson-experience` para
+      schemas Zod (padrão já usado em `app/api/admin/events`), com teto de 24h por requisição em
+      `watchSeconds`. `tsc --noEmit`, `npm run lint` e `npm run test:critical` (154/154) limpos.
+      FALTA (não bloqueante, próxima rodada de Fase D): migrar as demais rotas sem Zod
+      (`community`, `community/[id]`, `community/[id]/comments`, `courses`, `events`,
+      `member-profile`, `tutor`, `uploads`) — todas já com checagem manual equivalente, então é
+      trabalho de consistência, não correção de bug; e os outros itens de D (ler relatórios de CSP
+      em produção — exige tail de log do Worker ao vivo, não dá pra fazer num disparo isolado sem
+      coincidir com tráfego real; rate limit por IP/sessão; auditoria de upload, já parcialmente
+      feita em `app/api/uploads/route.ts`).
 
 ## Como validar cada etapa (sempre)
 1. `npx tsc --noEmit`
