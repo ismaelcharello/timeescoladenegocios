@@ -256,6 +256,25 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       padrão já usado na tabela de Membros — não é um corte acidental.
       FALTA do item B.1: Eventos do lado do membro ainda não vista em nenhum breakpoint fino; 390px
       em algumas telas do admin ainda não conferidas nesse breakpoint específico.
+      2026-12-14 (autopilot, 6ª rodada): Eventos (membro) conferida em 390px e 1440px, claro e
+      escuro — achado e corrigido um 7º bug real de contraste, mesma família do da Comunidade: o
+      nome do convidado em "Seus convidados" (dentro do card de um evento) batia sem querer no
+      seletor `.reference-event-body > div > span` de platform.css (linha ~4919), pensado só para o
+      selo "INSCRIÇÕES ENCERRADAS" (rosa `#ff8dec`) — por estar no mesmo wrapper `div`, o `span` do
+      nome do convidado herdava essa cor por especificidade mais alta que a regra correta
+      (`.member-event-guests > span`, platform.css ~linha 3972). No card escuro (padrão) o rosa até
+      funcionava por coincidência; no tema claro virava rosa claro sobre fundo branco
+      (`getComputedStyle` confirmou `rgb(255,141,236)` sobre branco, contraste ~2:1, bem abaixo do
+      mínimo de 4.5:1). Fix em member-refine.css: seletor mais específico
+      (`.reference-event-body .member-event-guests > span`) com os mesmos tons de texto secundário
+      já usados no resto do card, nos dois temas (claro `#5e596c` ~6.8:1; escuro `#c9c5d3` sobre
+      `#0a0b1b`). Commit `476b2cf`. Também descartado um falso alarme: um espaço em branco grande
+      após a lista de convidados sumiu no screenshot seguinte — mesmo artefato de captura/transição
+      já visto antes (ver nota 2026-12-09 acima), não é bug real.
+      Com isso, falta do item B.1 só 390px em algumas telas do admin ainda não conferidas nesse
+      breakpoint específico — todo o lado do membro está confirmado em 390/768/1440px, claro e
+      escuro. Próximo: fechar esse último ângulo de B.1, depois B.3 (estados
+      vazio/carregando/erro/offline) ou Fase C.
 - [ ] 8. **Varredura visual das rotas internas**: as 8 rotas de membro + admin nunca foram vistas
       renderizadas (todas as etapas 1–6 foram validadas por renderização estática). Precisa de
       sessão: o login do dono funciona no navegador dele.

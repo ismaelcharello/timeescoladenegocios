@@ -13,7 +13,7 @@ fluxo e confere o resultado**. Nada é marcado pronto por leitura de código.
 | **Match** (motor + reciprocidade + tela explicável) | ✅ local, com substituto do Supabase | prova de ponta a ponta 2026-11-16 |
 | Diretório e perfil público | ✅ local | idem |
 | Comunidade (postar, curtir, comentar, denunciar, aviso oficial) | ✅ backend provado; varredura em 768/1440px (claro/escuro); 1 bug de contraste corrigido | API, varredura 2026-12-14 |
-| Eventos: inscrição, vagas, convidados, **ingresso QR offline**, portaria, relatório, **papéis por evento** | ✅ | `area-interna` (ingresso), sonda 2026-12-03 |
+| Eventos: inscrição, vagas, convidados, **ingresso QR offline**, portaria, relatório, **papéis por evento** | ✅; varredura em 390/1440px (claro/escuro), 1 bug de contraste corrigido | `area-interna` (ingresso), sonda 2026-12-03, varredura 2026-12-14 |
 | Ouvidoria, Benefícios (lado do membro) | ✅ backend; telas confirmadas em 1440px, claro e escuro | API, varredura 2026-12-09 |
 | Admin: visão geral, cursos, eventos, membros, comunidade, benefícios, ouvidoria, tutor IA, assinaturas, configurações | ◐ funciona; varredura de 1440px concluída nas 10 telas (ver HANDOFF item 18); falta 390px em algumas e o tutorial | capturas 2026-10-29, varredura 2026-12-09 |
 | Podcasts, Tutor IA, Conquistas | ⏸ **Em breve** por decisão do dono (nav, página e API fechadas) | `area-interna` |
