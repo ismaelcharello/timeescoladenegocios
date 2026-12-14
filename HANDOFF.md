@@ -411,15 +411,17 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       HostGator para `desi.ns.cloudflare.com`/`lee.ns.cloudflare.com` (feito pelo assistente "Gator"
       do próprio painel da HostGator, com autorização explícita do dono: "sim" para migrar os
       nameservers do domínio inteiro). Confirmado via WHOIS que a troca foi aceita no registro `.br`;
-      PENDENTE ainda (monitorando separadamente, não neste HANDOFF): propagação de DNS nos
-      resolvedores públicos (pode levar horas) e, depois disso, criar o "Custom Domain" do Worker
-      `timeescoladenegocios` para `app.timeescoladenegocios.com.br` na Cloudflare — só então o
-      domínio volta a servir o app. NÃO é tarefa de autopilot (envolve DNS/domínio, que é trava do
-      contrato); se uma sessão autopilot ler isto e o domínio já estiver propagado mas sem Custom
-      Domain configurado, ainda assim não mexer nisso sozinha — é passo de infraestrutura fora do
-      escopo do autopilot, não falta de informação. Achado também, sem relação com o domínio: a
-      conta da HostGator tinha fatura vencida com aviso de suspensão iminente do plano — avisado ao
-      dono, fora do escopo desta sessão resolver (pagamento).
+      RESOLVIDO em 2026-12-14 (mesma sessão interativa, não autopilot): nameservers propagaram
+      (confirmado via `dig NS @8.8.8.8`/`@1.1.1.1` mostrando `desi.ns.cloudflare.com`/
+      `lee.ns.cloudflare.com`, zona com `status: "active"` via API da Cloudflare), criado o
+      "Custom Domain" `app.timeescoladenegocios.com.br` no Worker `timeescoladenegocios`
+      (certificado emitido automaticamente, `enabled: true` confirmado via API
+      `/zones/{id}/workers/domains`). Verificado ao vivo: `https://app.timeescoladenegocios.com.br/
+      entrar` mostra "Entrar com o Google"; rota inexistente devolve a página 404 com a marca da
+      TIME (HTTP 404 preservado). Domínio e app estão no ar de novo, agora servidos pelo Worker via
+      domínio próprio na Cloudflare (não mais pela ChatGPT Sites). Achado também, sem relação com o
+      domínio: a conta da HostGator tinha fatura vencida com aviso de suspensão iminente do plano —
+      avisado ao dono, fora do escopo desta sessão resolver (pagamento).
 - [x] 14. **Login social (Google)**: adicionado em 2026-12-14 (pedido direto do dono) o botão
       "Entrar/Criar conta com o Google" em `/entrar` e `/criar-conta` (não aparece no fluxo
       administrativo sem senha), via `supabase.auth.signInWithOAuth({ provider: "google" })`.
