@@ -72,7 +72,17 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
    `courses`, `events`, `member-profile`, `tutor`, `uploads`) já têm checagem manual equivalente
    (limites de tamanho, enums, auth) — migrar para Zod é bom para consistência, mas não é mais um
    buraco de segurança real como o watchSeconds era. Detalhes em HANDOFF.md.
-4. Auditoria de uploads: tipos permitidos por extensão **e** conteúdo, tamanho, nome aleatório (já parcialmente feito).
+4. ✅ CONCLUÍDA (2026-12-14) — Auditoria de uploads (`app/api/uploads/route.ts`): tipo permitido
+   (allowlist de MIME por `kind`), tamanho máximo por tipo, nome aleatório (`crypto.randomUUID()`),
+   conteúdo validado por assinatura binária (magic bytes) para imagens e vídeos — já existia. Achado
+   e corrigido: materiais de aula (PDF, Office, ZIP) **não tinham** checagem de conteúdo, só o
+   `Content-Type` enviado pelo navegador (adulterável). Adicionada assinatura para PDF (`%PDF`),
+   ZIP e Office moderno (docx/xlsx/pptx, que são ZIP por dentro, via `50 4B`), e Office legado
+   (doc/xls/ppt, formato OLE2, via `D0 CF 11 E0 A1 B1 1A E1`). `text/plain`/`text/csv` continuam
+   sem checagem de conteúdo (não têm número mágico) — aceito, protegido só por tipo+tamanho+acesso
+   administrativo. Risco baixo (só admin sobe material), mas fecha a lacuna real. Sem teste de
+   unidade novo (a rota depende de `cloudflare:workers`, fora do ambiente de teste puro já
+   estabelecido); verificado por `tsc`/lint/`test:critical` limpos.
 5. `TICKET_SECRET` e segredos só no Worker (dono).
 
 ### E. Depende do dono

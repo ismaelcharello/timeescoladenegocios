@@ -24,6 +24,17 @@ function safeExtension(filename: string) {
   return extension.replace(/[^a-z0-9]/g, "").slice(0, 8) || "bin";
 }
 
+// application/msword, .ms-excel, .ms-powerpoint (formato OLE2 legado, pré-2007).
+const OLE2_SIGNATURE = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
+// .zip e os formatos modernos do Office (docx/xlsx/pptx), que são ZIP por dentro.
+const ZIP_TYPES = new Set([
+  "application/zip",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+]);
+const OLE2_TYPES = new Set(["application/vnd.ms-excel", "application/msword", "application/vnd.ms-powerpoint"]);
+
 async function hasTrustedSignature(file: File) {
   const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   const ascii = String.fromCharCode(...bytes);
@@ -34,6 +45,11 @@ async function hasTrustedSignature(file: File) {
   if (file.type === "image/avif") return ascii.slice(4, 12).includes("ftypavif") || ascii.slice(4, 12).includes("ftypavis");
   if (file.type === "video/webm") return bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3;
   if (file.type === "video/mp4" || file.type === "video/quicktime") return ascii.slice(4, 8) === "ftyp";
+  if (file.type === "application/pdf") return ascii.startsWith("%PDF");
+  if (ZIP_TYPES.has(file.type)) return bytes[0] === 0x50 && bytes[1] === 0x4b;
+  if (OLE2_TYPES.has(file.type)) return OLE2_SIGNATURE.every((byte, index) => bytes[index] === byte);
+  // text/plain e text/csv não têm número mágico: sem checagem de conteúdo possível,
+  // confiamos no Content-Type e no limite de tamanho (rota só libera para admin).
   return true;
 }
 
@@ -71,7 +87,7 @@ export async function POST(request: Request) {
     if ((isThumbnail && !IMAGE_TYPES.has(file.type)) || (isMaterial && !MATERIAL_TYPES.has(file.type)) || (!isThumbnail && !isMaterial && !isCommunityImage && !isCommunityVideo)) {
       return Response.json({ error: isMaterial ? "Envie PDF, documento, planilha, apresentação, CSV, TXT ou ZIP." : "Envie uma imagem, GIF ou vídeo MP4, WebM ou MOV." }, { status: 400 });
     }
-    if ((isThumbnail || isCommunityImage || isCommunityVideo) && !(await hasTrustedSignature(file))) {
+    if ((isThumbnail || isCommunityImage || isCommunityVideo || isMaterial) && !(await hasTrustedSignature(file))) {
       return Response.json({ error: "O conteúdo do arquivo não corresponde ao formato informado." }, { status: 400 });
     }
 

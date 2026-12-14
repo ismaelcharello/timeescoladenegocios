@@ -273,6 +273,23 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       `var(--text)`, `var(--primary)` etc.) já comprovados retemáveis em `.ticket-sheet`/
       `.install-prompt`, então o risco é baixo. tsc/lint (0 erros)/`test:critical` (162/162)
       limpos. Item C.2 (guia de evento/curso no admin) fica para a próxima rodada.
+      2026-12-14 (autopilot, 2º disparo): avançado para a Fase D.4 (auditoria de uploads), já que
+      D.1 precisa de tráfego real de produção (não dá pra fazer isolado) e D.3 (migrar o resto para
+      Zod) tem retorno baixo — as rotas restantes já validam manualmente o que importa. Lendo
+      `app/api/uploads/route.ts`, achei uma lacuna real: a checagem por assinatura binária
+      (`hasTrustedSignature`) cobria imagem e vídeo, mas NÃO materiais de aula (PDF, Office, ZIP) —
+      esses só confiavam no `Content-Type` que o navegador manda (controlável por quem está
+      subindo o arquivo). Corrigido: adicionada assinatura para PDF (`%PDF`), ZIP/Office moderno
+      (docx/xlsx/pptx — todos ZIP por dentro, bytes `50 4B`) e Office legado (doc/xls/ppt, OLE2,
+      bytes `D0 CF 11 E0 A1 B1 1A E1`). `text/plain`/`text/csv` continuam sem checagem de conteúdo
+      (não existe número mágico pra texto puro) — aceito como limitação, mitigado por essa rota já
+      exigir papel de admin pra materiais. Risco real era baixo (só admin sobe material, não é
+      superfície pública), mas fecha a auditoria do item D.4 completamente. Sem teste de unidade
+      novo: a rota usa `cloudflare:workers` (binding R2), fora do ambiente `node:test` puro já
+      estabelecido para `lib/*.ts` — mesma razão pela qual as outras rotas de API não têm testes
+      diretos neste projeto. `tsc --noEmit` (0 erros), `npm run lint` (0 erros, 50 avisos
+      pré-existentes) e `npm run test:critical` (162/162) limpos. Fase D.1 (ler CSP real) e D.3
+      (Zod nas rotas restantes) seguem pendentes, não-bloqueantes, para quando fizer sentido.
       FALTA do item B.1: Eventos do lado do membro ainda não vista em nenhum breakpoint fino; 390px
       em algumas telas do admin ainda não conferidas nesse breakpoint específico.
       2026-12-14 (autopilot, 6ª rodada): Eventos (membro) conferida em 390px e 1440px, claro e
