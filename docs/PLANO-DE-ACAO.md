@@ -38,7 +38,16 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
 3. ✅ CONCLUÍDA no que depende só de código (2026-12-14) — Estados vazio, carregando, erro e offline em cada tela interna. Vazio/carregando/erro de API já tratados tela a tela (member-platform.tsx). Achada e corrigida uma lacuna maior: não existia NENHUM `error.tsx`/`not-found.tsx`/`global-error.tsx` (boundaries do Next.js) em todo o projeto — uma exceção não tratada, ou uma rota sem match, caía na página genérica e sem marca do Next.js. Adicionados `app/app/error.tsx`, `app/admin/error.tsx`, `app/global-error.tsx` e `app/not-found.tsx`. Falta (não bloqueante): diferenciar "sem internet" do erro genérico dentro de cada tela (hoje usa a mesma mensagem genérica, aceitável mas não diferenciado); e confirmar `global-error.tsx` visualmente em build de produção (só funciona em prod, não em dev — `tsc` confirma que segue a API do Next.js). Detalhes em HANDOFF.md.
 
 ### C. Tutorial dentro do produto
-1. Primeiro acesso: 4 passos (perfil → cursos → conexões → eventos), dispensável, lembrado por aparelho.
+1. ✅ CONCLUÍDA (2026-12-14) — Primeiro acesso: 4 passos (perfil → cursos → conexões → eventos),
+   dispensável, lembrado por aparelho. Modal centralizado (mesmo padrão visual do ingresso com QR
+   Code), com progresso em pontos, "Pular"/"Avançar"/"Começar agora". Lógica de visto/não-visto em
+   `lib/member-tutorial.ts` (pura, testável, mesmo padrão de `lib/pwa-install.ts`), componente em
+   `app/app/member-tutorial.tsx`, montado em `member-platform.tsx`. `localStorage` (chave
+   `time-tutorial-seen`), sem expiração (diferente do convite de instalar PWA, que expira em 14
+   dias) — "lembrado por aparelho" aqui significa para sempre até o dado do navegador ser limpo.
+   Verificado ao vivo em dev (login `/dev/login?como=membro`): aparece no primeiro carregamento de
+   `/app`, avança pelos 4 passos, fecha ao terminar ou ao pular, e não aparece mais depois de
+   recarregar a página. 3 testes novos em `tests/member-tutorial.test.ts`. Detalhes em HANDOFF.md.
 2. Admin: guia de "como organizar um evento" e "como publicar um curso" na própria tela.
 
 ### D. Segurança (continuação)

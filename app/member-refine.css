@@ -841,3 +841,63 @@ html[data-resolved="light"] .member-app .reference-event-body > div > b {
    Usa os mesmos tons de texto secundário já usados no resto do card. */
 .reference-event-body .member-event-guests > span { color: #c9c5d3; }
 html[data-resolved="light"] .member-app .reference-event-body .member-event-guests > span { color: #5e596c; }
+
+/* Tutorial de primeiro acesso (2026-12-14, Fase C.1): 4 passos, dispensável,
+   lembrado por aparelho (lib/member-tutorial.ts). Mesmo padrão de modal do
+   ingresso (.ticket-backdrop/.ticket-sheet): tokens do tema, alvo de 44px,
+   entrada com scale(0.95)+opacity, nunca scale(0), respeita motion reduzido. */
+.member-tutorial { position: fixed; z-index: 150; inset: 0; display: grid; place-items: center; padding: var(--s-4, 16px); }
+.member-tutorial-backdrop { position: absolute; inset: 0; border: 0; background: rgba(5, 8, 41, 0.62); cursor: pointer; }
+.member-tutorial > section {
+  position: relative;
+  display: grid;
+  width: min(420px, 100%);
+  gap: var(--s-3, 12px);
+  padding: var(--s-5, 20px);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  animation: member-tutorial-in 200ms var(--ease-out);
+}
+@keyframes member-tutorial-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .member-tutorial > section { animation: none; }
+}
+.member-tutorial-close {
+  position: absolute;
+  top: var(--s-3, 12px);
+  right: var(--s-3, 12px);
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.member-tutorial-icon {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.member-tutorial-progress { margin: 0; color: var(--text-muted); font-size: var(--fs-xs, 0.75rem); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.member-tutorial > section h2 { margin: 0; font-size: var(--fs-lg, 1.25rem); line-height: 1.2; }
+.member-tutorial-description { margin: 0; color: var(--text-muted); font-size: var(--fs-sm, 0.875rem); line-height: 1.5; }
+.member-tutorial-dots { display: flex; justify-content: center; gap: var(--s-2, 8px); }
+.member-tutorial-dots span { width: 8px; height: 8px; border-radius: 999px; background: var(--border); }
+.member-tutorial-dots span.is-active { background: var(--primary); }
+.member-tutorial-actions { display: flex; justify-content: space-between; gap: var(--s-2, 8px); }
+.member-tutorial-actions button { min-height: 44px; padding: 0 var(--s-5, 20px); border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text); font-weight: 650; cursor: pointer; }
+.member-tutorial-next { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }

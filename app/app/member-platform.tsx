@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-html-link-for-pages */
 import InstallPrompt from "./install-prompt";
+import MemberTutorial from "./member-tutorial";
 import TicketModal from "./ticket-modal";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getEmbedVideoUrl, getExternalVideoProvider } from "@/lib/video-hosting";
@@ -1394,6 +1395,7 @@ export default function MemberPlatform({ member, schoolStatus = "active", initia
         </div>
 
       {activeCourse && !schoolComingSoon ? <CourseModal course={activeCourse} onClose={() => setActiveCourse(null)} onRefresh={async () => { try { await loadCourses(); } catch (requestError) { setCoursesError(requestError instanceof Error ? requestError.message : "Não foi possível atualizar."); } }} /> : null}
+      <MemberTutorial />
       {membershipPromptOpen ? <div className="membership-prompt" role="dialog" aria-modal="true" aria-label="Acesso exclusivo"><button className="lesson-modal-backdrop" aria-label="Fechar" onClick={() => setMembershipPromptOpen(false)} /><section><button aria-label="Fechar" onClick={() => setMembershipPromptOpen(false)}><Icon name="close" size={18} /></button><span>EXCLUSIVO PARA MEMBROS</span><h2>{profilePromptOpen ? "Complete seu perfil para assistir" : "Ative sua participação na TIME"}</h2><p>{profilePromptOpen ? "Para liberar os cursos, preencha os dados essenciais do seu perfil. Leva poucos minutos e melhora suas conexões." : "Seu cadastro está pronto. Ao tornar-se membro, você libera cursos, networking, comunidade e eventos empresariais."}</p>{profilePromptOpen ? <a href="/app/cadastro">Completar perfil</a> : <a href="/checkout">Ver formas de participação</a>}</section></div> : null}
     </MemberFrame>
   );

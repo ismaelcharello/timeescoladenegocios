@@ -254,6 +254,25 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       Também confirmado (sem bug): a fileira de filtros de categoria ("Todos", "Oportunidades"...)
       tem scroll horizontal intencional (`overflow-x: auto`, scrollWidth > clientWidth), mesmo
       padrão já usado na tabela de Membros — não é um corte acidental.
+      2026-12-14 (autopilot): item fora de B — pulado para a Fase C (tutorial no produto) porque a
+      Fase B estava razoavelmente completa (varredura visual e B.3 fechados; só sobra o item 2 de
+      B, unificar CSS legado, não bloqueante). FEITO o item C.1: tutorial de primeiro acesso, 4
+      passos (perfil → cursos → conexões → eventos), modal centralizado no mesmo padrão visual do
+      ingresso com QR Code (`.ticket-sheet`), com pontos de progresso e "Pular"/"Avançar"/"Começar
+      agora". `lib/member-tutorial.ts` (lógica pura, mesmo padrão de `lib/pwa-install.ts`) +
+      `app/app/member-tutorial.tsx` (componente), montado em `member-platform.tsx` perto dos outros
+      modais de nível de página (`CourseModal`, `membership-prompt`). `localStorage`
+      (`time-tutorial-seen`) sem expiração — diferente do convite de instalar PWA (expira em 14
+      dias), aqui "lembrado por aparelho" é permanente até limpar os dados do navegador. CSS novo
+      em `member-refine.css` (não platform.css), só tokens do tema. Verificado ao vivo no dev
+      server (`npm run dev` + `/dev/login?como=membro&retorno=/app`): aparece no primeiro acesso a
+      `/app`, os 4 passos avançam na ordem certa, fecha ao terminar ou ao pular (ambos gravam o
+      `localStorage`), e some depois de recarregar. Only confirmado em tema escuro (padrão do dev
+      server); não confirmado em tema claro porque o toggle de tema não respondeu a forçar o
+      atributo via JS nesta rodada — mas o CSS usa só os mesmos tokens (`var(--surface)`,
+      `var(--text)`, `var(--primary)` etc.) já comprovados retemáveis em `.ticket-sheet`/
+      `.install-prompt`, então o risco é baixo. tsc/lint (0 erros)/`test:critical` (162/162)
+      limpos. Item C.2 (guia de evento/curso no admin) fica para a próxima rodada.
       FALTA do item B.1: Eventos do lado do membro ainda não vista em nenhum breakpoint fino; 390px
       em algumas telas do admin ainda não conferidas nesse breakpoint específico.
       2026-12-14 (autopilot, 6ª rodada): Eventos (membro) conferida em 390px e 1440px, claro e
