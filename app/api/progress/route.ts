@@ -1,9 +1,21 @@
 import { sql } from "drizzle-orm";
+import { z } from "zod";
 import { getDb } from "@/db";
 import { memberProgress } from "@/db/schema";
 import { getAuthorizedMember } from "@/lib/access";
 import { publishedLessonExists } from "@/lib/course-access";
 import { isSchoolComingSoon } from "@/lib/school-status";
+
+// Maior duração de aula do catálogo é bem menor que isso; o teto evita que um
+// cliente com bug (ou mal-intencionado) infle `watchSeconds` sem limite.
+const MAX_WATCH_SECONDS = 24 * 60 * 60;
+
+const progressSchema = z.object({
+  lessonId: z.number().int().positive(),
+  watchSeconds: z.number().finite().nonnegative().max(MAX_WATCH_SECONDS).optional(),
+  completed: z.boolean().optional(),
+  started: z.boolean().optional(),
+});
 
 export async function POST(request: Request) {
   const identity = await getAuthorizedMember(request, "courses");
@@ -13,16 +25,12 @@ export async function POST(request: Request) {
   if (isSchoolComingSoon()) return Response.json({ error: "A Escola TIME estará disponível em breve." }, { status: 409 });
 
   try {
-    const payload = (await request.json()) as {
-      lessonId?: number;
-      watchSeconds?: number;
-      completed?: boolean;
-      started?: boolean;
-    };
-    const lessonId = Number(payload.lessonId);
-    if (!Number.isInteger(lessonId) || lessonId < 1) {
+    const parsed = progressSchema.safeParse(await request.json());
+    if (!parsed.success) {
       return Response.json({ error: "Aula inválida." }, { status: 400 });
     }
+    const payload = parsed.data;
+    const lessonId = payload.lessonId;
 
     if (!(await publishedLessonExists(lessonId))) return Response.json({ error: "Aula não encontrada." }, { status: 404 });
     const db = getDb();
@@ -36,7 +44,7 @@ export async function POST(request: Request) {
       .values({
         memberEmail: identity.email,
         lessonId,
-        watchSeconds: Math.max(0, Math.floor(payload.watchSeconds ?? 0)),
+        watchSeconds: Math.floor(payload.watchSeconds ?? 0),
         completed: Boolean(payload.completed),
         startedAt,
         updatedAt: now,

@@ -1,10 +1,17 @@
 import { and, asc, desc, eq, or } from "drizzle-orm";
+import { z } from "zod";
 import { getDb } from "@/db";
 import { lessonMaterials, lessonReviews, members } from "@/db/schema";
 import { getAuthorizedMember } from "@/lib/access";
 import { publishedLessonExists } from "@/lib/course-access";
 import { materialDeliveryUrl } from "@/lib/learning-content";
 import { isSchoolComingSoon } from "@/lib/school-status";
+
+const reviewSchema = z.object({
+  lessonId: z.number().int().positive(),
+  rating: z.number().int().min(1).max(5),
+  comment: z.string().trim().max(1_200).optional().default(""),
+});
 
 function lessonIdFrom(request: Request) {
   const value = Number(new URL(request.url).searchParams.get("lessonId"));
@@ -79,19 +86,11 @@ export async function POST(request: Request) {
   if (isSchoolComingSoon()) return Response.json({ error: "A Escola TIME estará disponível em breve." }, { status: 409 });
 
   try {
-    const payload = (await request.json()) as { lessonId?: number; rating?: number; comment?: string };
-    const lessonId = Number(payload.lessonId);
-    const rating = Number(payload.rating);
-    const comment = typeof payload.comment === "string" ? payload.comment.trim() : "";
-    if (!Number.isInteger(lessonId) || lessonId < 1) {
-      return Response.json({ error: "Aula inválida." }, { status: 400 });
+    const parsed = reviewSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return Response.json({ error: "Escolha uma nota de 1 a 5 para uma aula válida." }, { status: 400 });
     }
-    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-      return Response.json({ error: "Escolha uma nota de 1 a 5." }, { status: 400 });
-    }
-    if (comment.length > 1_200) {
-      return Response.json({ error: "O comentário deve ter até 1.200 caracteres." }, { status: 400 });
-    }
+    const { lessonId, rating, comment } = parsed.data;
     if (!(await publishedLessonExists(lessonId))) {
       return Response.json({ error: "Aula não encontrada." }, { status: 404 });
     }
