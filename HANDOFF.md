@@ -395,12 +395,31 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       d) lista de espera de perfil incompleto: hoje sem `looking_for` o motor devolve a mensagem
          "Preencha o que você procura" em vez de sugestão.
 - [ ] 11. **Pendências do dono (só lembrar, não fazer)**: Stripe (3 chaves: STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY, STRIPE_WEBHOOK_SECRET; ele cola), login social Google (criar credencial OAuth no Google Cloud Console + colar Client ID/Secret no Supabase — ver item 14), teste em celular real.
-      ~~domínio `app.timeescoladenegocios.com.br`~~ — RESOLVIDO em 2026-12-14: já estava apontado e
-      funcionando (CNAME para `custom-domains.chatgpt.site`, plataforma ChatGPT Sites), confirmado
-      ao vivo (HTTP 200, HTML do app servido). Nada a fazer aqui; a nota anterior sobre nameservers
-      na HostGator estava desatualizada (DNS do domínio é gerenciado pela HostGator, mas só o
-      subdomínio `app` precisava do CNAME, que já existia — não precisou trocar nameservers nem
-      mexer no domínio raiz, que segue servindo o site institucional e o e-mail Titan).
+      domínio `app.timeescoladenegocios.com.br` — CORREÇÃO DE 2026-12-14: a nota anterior deste item
+      ("RESOLVIDO, CNAME para custom-domains.chatgpt.site") estava ERRADA e foi removida — na
+      verdade o dono havia desconectado o domínio dessa plataforma (ChatGPT Sites) por fora desta
+      sessão, causando uma queda real em produção (Cloudflare Error 1001 / falha de handshake SSL).
+      Diagnosticado e corrigido NA MESMA sessão interativa (não autopilot, pedido direto do dono:
+      "transfira o domínio pro app, o HostGator já está liberado"): criada a zona
+      `timeescoladenegocios.com.br` na Cloudflare (plano Free — zonas só aceitam domínio raiz, não
+      dava pra criar zona só pro subdomínio `app`), replicados os 31 registros DNS (A/CNAME/MX/TXT)
+      conferidos um a um contra `dig` ao vivo (achado e corrigido 1 registro DKIM que o import
+      automático da Cloudflare não trouxe: `titan2._domainkey`), mantido "DNS only" (proxy desligado)
+      em todos os registros que não são o `app` para não mudar o comportamento do e-mail Titan, do
+      site institucional e do cPanel/webmail que continuam na HostGator, removido o CNAME antigo do
+      `app` (apontava pra `custom-domains.chatgpt.site`), e trocados os nameservers do domínio na
+      HostGator para `desi.ns.cloudflare.com`/`lee.ns.cloudflare.com` (feito pelo assistente "Gator"
+      do próprio painel da HostGator, com autorização explícita do dono: "sim" para migrar os
+      nameservers do domínio inteiro). Confirmado via WHOIS que a troca foi aceita no registro `.br`;
+      PENDENTE ainda (monitorando separadamente, não neste HANDOFF): propagação de DNS nos
+      resolvedores públicos (pode levar horas) e, depois disso, criar o "Custom Domain" do Worker
+      `timeescoladenegocios` para `app.timeescoladenegocios.com.br` na Cloudflare — só então o
+      domínio volta a servir o app. NÃO é tarefa de autopilot (envolve DNS/domínio, que é trava do
+      contrato); se uma sessão autopilot ler isto e o domínio já estiver propagado mas sem Custom
+      Domain configurado, ainda assim não mexer nisso sozinha — é passo de infraestrutura fora do
+      escopo do autopilot, não falta de informação. Achado também, sem relação com o domínio: a
+      conta da HostGator tinha fatura vencida com aviso de suspensão iminente do plano — avisado ao
+      dono, fora do escopo desta sessão resolver (pagamento).
 - [x] 14. **Login social (Google)**: adicionado em 2026-12-14 (pedido direto do dono) o botão
       "Entrar/Criar conta com o Google" em `/entrar` e `/criar-conta` (não aparece no fluxo
       administrativo sem senha), via `supabase.auth.signInWithOAuth({ provider: "google" })`.
@@ -443,10 +462,37 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       FALTA (não bloqueante, próxima rodada de Fase D): migrar as demais rotas sem Zod
       (`community`, `community/[id]`, `community/[id]/comments`, `courses`, `events`,
       `member-profile`, `tutor`, `uploads`) — todas já com checagem manual equivalente, então é
-      trabalho de consistência, não correção de bug; e os outros itens de D (ler relatórios de CSP
+      trabalho de consistência, não correção de bug; e o item D.1 (ler relatórios de CSP
       em produção — exige tail de log do Worker ao vivo, não dá pra fazer num disparo isolado sem
-      coincidir com tráfego real; rate limit por IP/sessão; auditoria de upload, já parcialmente
-      feita em `app/api/uploads/route.ts`).
+      coincidir com tráfego real); auditoria de upload, já parcialmente feita em
+      `app/api/uploads/route.ts`.
+- [x] 20. **Fase D — item D.2: limite de requisições por IP/sessão** (2026-12-14, autopilot).
+      Pesquisado primeiro (sem mexer em código) se já existia algum mecanismo de rate limit no
+      projeto — não existia nenhum (nem KV, nem Durable Object, nem contador em D1, nem middleware).
+      `wrangler.jsonc` só declara os bindings `DB` (D1) e `BUCKET` (R2); não há KV nem Durable
+      Object. Como qualquer migração de produção está bloqueada para autopilot e provisionar um
+      namespace KV novo é mudança de conta (fora do escopo de autopilot, parecido com DNS), optado
+      por um contador em memória por isolate do Worker: `lib/rate-limit.ts`
+      (`checkRateLimit(chave, limite, janelaMs)`), chave combinando a rota com `identity.id` do
+      membro autenticado (ou o IP real via header `cf-connecting-ip`, nunca spoofável de fora do
+      edge da Cloudflare, para chamadas sem sessão). Ligado nas rotas de escrita de comunidade
+      (`app/api/community/route.ts` POST, `app/api/community/[id]/route.ts` POST/PATCH/DELETE,
+      `app/api/community/[id]/comments/route.ts` POST/DELETE), ouvidoria (`app/api/ombudsman/route.ts`
+      POST), uploads (`app/api/uploads/route.ts` POST) e Tutor TIME (`app/api/tutor/route.ts` POST —
+      o mais crítico por custo, já que cada pergunta chama a API da OpenAI). Quando o limite estoura,
+      responde `429` com header `Retry-After` e mensagem em português consistente com o resto do
+      app. 5 testes novos em `tests/rate-limit.test.ts` (adicionados também ao `test:critical`),
+      cobrindo: bloqueio após o limite, chaves independentes, liberação após a janela expirar, e o
+      fallback de IP. `tsc --noEmit`, `npm run lint` (0 erros) e `npm run test:critical`
+      (159/159) limpos.
+      LIMITAÇÃO CONHECIDA E ACEITA (registrada para não ser "redescoberta" como bug depois): o
+      contador reinicia a cada cold start/redeploy do Worker e não é compartilhado entre isolates —
+      é um freio contra rajadas de abuso (bot, retry em loop, um usuário específico), não um limite
+      de segurança rígido; um atacante distribuído entre isolates/colos tem um teto efetivo maior
+      que o configurado. Proporcional ao risco real da plataforma (comunidade educacional, não
+      sistema de pagamento). Upgrade futuro para um contador durável (D1 ou KV) depende de uma
+      migração de produção ou de um binding KV novo — ambos fora do que autopilot pode fazer
+      sozinho; registrar aqui se/quando o dono quiser avançar nisso.
 
 ## Como validar cada etapa (sempre)
 1. `npx tsc --noEmit`

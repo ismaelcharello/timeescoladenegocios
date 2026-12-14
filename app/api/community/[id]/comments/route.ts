@@ -3,6 +3,7 @@ import { getDb } from "@/db";
 import { communityComments, communityPosts } from "@/db/schema";
 import { getAuthorizedMember } from "@/lib/access";
 import { isAdminRequest } from "@/lib/auth";
+import { checkRateLimit, rateLimitKey, rateLimitResponse } from "@/lib/rate-limit";
 
 async function postIdFrom(params: Promise<{ id: string }>) {
   const value = Number((await params).id);
@@ -42,6 +43,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const identity = await getAuthorizedMember(request, "community");
   if (!identity) return Response.json({ error: "Acesso ativo necessário." }, { status: 403 });
+  const limit = checkRateLimit(rateLimitKey("community:comment", request, identity.id), 20, 5 * 60_000);
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterSeconds);
   const postId = await postIdFrom(params);
   if (!postId) return Response.json({ error: "Publicação inválida." }, { status: 400 });
 
@@ -74,6 +77,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const identity = await getAuthorizedMember(request, "community");
   if (!identity) return Response.json({ error: "Acesso ativo necessário." }, { status: 403 });
+  const limit = checkRateLimit(rateLimitKey("community:comment-delete", request, identity.id), 20, 5 * 60_000);
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterSeconds);
   const postId = await postIdFrom(params);
   if (!postId) return Response.json({ error: "Publicação inválida." }, { status: 400 });
   try {

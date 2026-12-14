@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { lessonMaterials, lessons } from "@/db/schema";
 import { publishedLessonExists } from "@/lib/course-access";
+import { checkRateLimit, rateLimitKey, rateLimitResponse } from "@/lib/rate-limit";
 
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 const MAX_COMMUNITY_VIDEO_BYTES = 100 * 1024 * 1024;
@@ -56,6 +57,8 @@ export async function POST(request: Request) {
     if (!identity || (!canUploadThumbnail && !canUploadEventBanner && !canUploadMaterial && !canUploadCommunityMedia)) {
       return Response.json({ error: kind === "community" ? "Acesso ativo necessário para enviar mídia." : "Acesso administrativo necessário." }, { status: 401 });
     }
+    const limit = checkRateLimit(rateLimitKey("uploads:save", request, identity.id), 20, 10 * 60_000);
+    if (!limit.allowed) return rateLimitResponse(limit.retryAfterSeconds);
 
     if (!(file instanceof File)) {
       return Response.json({ error: "Selecione um arquivo." }, { status: 400 });

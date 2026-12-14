@@ -3,6 +3,7 @@ import { getDb } from "@/db";
 import { courses, courseModules, lessons, tutorSettings } from "@/db/schema";
 import { getAuthorizedMember } from "@/lib/access";
 import { comingSoonResponse, isFeatureComingSoon } from "@/lib/feature-status";
+import { checkRateLimit, rateLimitKey, rateLimitResponse } from "@/lib/rate-limit";
 
 type AuthorizedSource = {
   id: string;
@@ -174,6 +175,8 @@ export async function POST(request: Request) {
       { status: 403 },
     );
   }
+  const limit = checkRateLimit(rateLimitKey("tutor:ask", request, identity.id), 15, 5 * 60_000);
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterSeconds);
 
   try {
     const payload = (await request.json()) as { message?: string };

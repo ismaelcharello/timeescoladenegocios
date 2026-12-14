@@ -43,7 +43,19 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
 
 ### D. Segurança (continuação)
 1. Ler os relatórios da CSP em produção (`/api/csp-report`) e trocá-la para bloqueante.
-2. Limite de requisições por IP/sessão nas APIs de escrita (comunidade, ouvidoria, uploads, tutor).
+2. ✅ CONCLUÍDA (2026-12-14) — Limite de requisições por IP/sessão nas APIs de escrita (comunidade,
+   ouvidoria, uploads, tutor). Implementado como contador em memória por isolate do Worker
+   (`lib/rate-limit.ts`), sem precisar de migração nova nem de um novo binding (KV/D1): chave
+   combina a rota com a sessão do membro (`identity.id`) ou, sem sessão, o IP real via
+   `cf-connecting-ip`. Limites por rota: criar publicação na comunidade 10/10min, curtir/salvar/
+   denunciar 60/min, editar/excluir publicação 20/10min, comentar/excluir comentário 20/5min,
+   enviar mensagem na ouvidoria 5/10min, enviar upload 20/10min, perguntar ao Tutor TIME 15/5min
+   (o mais sensível a custo, por chamar a OpenAI). Resposta `429` com `Retry-After` e mensagem em
+   português. Limitação conhecida e aceita: reinicia a cada cold start/redeploy e não é
+   compartilhado entre isolates — é um freio contra rajadas de abuso, não um limite de segurança
+   rígido; um contador durável (D1 ou KV) é upgrade futuro, mas exigiria migração de produção
+   (bloqueada para autopilot) ou um novo binding KV (mudança de conta, fora do escopo de autopilot).
+   5 testes novos em `tests/rate-limit.test.ts`. Detalhes em HANDOFF.md.
 3. Validação Zod nas 5 rotas que ainda não têm. ◐ EM ANDAMENTO (2026-12-14) — convertidas
    `app/api/progress` e `app/api/lesson-experience` (ambas tinham checagem manual sólida, mas
    `/api/progress` deixava `watchSeconds` sem teto superior — corrigido com Zod, limite de 24h por

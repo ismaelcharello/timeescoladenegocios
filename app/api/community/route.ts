@@ -3,6 +3,7 @@ import { getDb } from "@/db";
 import { communityComments, communityPostLikes, communityPostSaves, communityPosts } from "@/db/schema";
 import { getAuthorizedMember } from "@/lib/access";
 import { isAdminRequest } from "@/lib/auth";
+import { checkRateLimit, rateLimitKey, rateLimitResponse } from "@/lib/rate-limit";
 
 type AttachmentKind = "image" | "gif" | "video" | "link";
 type CommunityAttachment = { kind: AttachmentKind; url: string; label?: string };
@@ -77,6 +78,8 @@ export async function POST(request: Request) {
   if (!identity) {
     return Response.json({ error: "Sua assinatura precisa estar ativa para publicar." }, { status: 403 });
   }
+  const limit = checkRateLimit(rateLimitKey("community:post", request, identity.id), 10, 10 * 60_000);
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterSeconds);
 
   try {
     const payload = (await request.json()) as {

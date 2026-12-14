@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { ombudsmanMessages } from "@/db/schema";
 import { getAuthorizedMember, getMemberAccess } from "@/lib/access";
 import { isAdminRequest } from "@/lib/auth";
+import { checkRateLimit, rateLimitKey, rateLimitResponse } from "@/lib/rate-limit";
 
 const createSchema = z.object({
   type: z.enum(["suggestion", "complaint", "problem", "feedback"]),
@@ -25,6 +26,8 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const member = await getAuthorizedMember(request, "ombudsman");
   if (!member) return Response.json({ error: "Ouvidoria exclusiva para membros ativos." }, { status: 403 });
+  const limit = checkRateLimit(rateLimitKey("ombudsman:create", request, member.id), 5, 10 * 60_000);
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterSeconds);
   try {
     const payload = createSchema.parse(await request.json());
     const [message] = await getDb().insert(ombudsmanMessages).values({
