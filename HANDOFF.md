@@ -308,6 +308,29 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       genérico de cada tela (`errors.courses`, `errors.connections` etc., em member-platform.tsx),
       o que é aceitável mas não diferenciado; e um `global-error.tsx` na raiz para erros que
       aconteçam fora de `/app` e `/admin` (landing, login, páginas legais).
+      2026-12-14 (autopilot, 9ª rodada): fechados os dois últimos ângulos do item B.3 citados acima
+      que dependiam só de código (não de decisão do dono). Adicionado `app/global-error.tsx` — cobre
+      uma exceção no próprio `RootLayout` (fora de qualquer `error.tsx` de segmento), define seu
+      próprio `<html>/<body>` porque substitui o layout raiz inteiro quando ele é a causa; usa
+      `error-state.css`, que já tem fallback literal em cada `var()` (mesmo padrão de
+      `offline.css`), então funciona mesmo sem `design-tokens.css` carregado. Também adicionado
+      `app/not-found.tsx` — faltava um 404 com a marca da TIME; sem ele, uma rota sem match (ex.:
+      `/admin/eventos` direto pela URL, sem vir das abas internas — reproduzido ao vivo) caía no
+      "Not Found" cru do Next.js. Verificado ao vivo: `not-found.tsx` confirmado (403→ branded card,
+      `HTTP 404` preservado); `error.tsx`/`global-error.tsx` de `/app` e `/admin` já tinham sido
+      confirmados na rodada anterior. `global-error.tsx` especificamente NÃO pôde ser confirmado
+      visualmente nesta rodada: um `throw` temporário no `RootLayout` (revertido antes do commit,
+      zero diff em `app/layout.tsx`) só disparou o overlay de erro do Vite (ambiente de
+      desenvolvimento), não o fallback — comportamento esperado do Next.js (`global-error.tsx` só
+      renderiza em build de produção, nunca em dev, onde o overlay do bundler tem prioridade);
+      confirmado por `tsc --noEmit` que o arquivo segue exatamente a assinatura exigida pela API do
+      Next.js (`{ error, reset }`, define `<html>/<body>`), mas a prova visual fica pendente de uma
+      verificação em build de produção (`SITES_ENV_READY=1 npx vinext build` + `wrangler dev` local,
+      comando já documentado na seção "Como validar cada etapa"), caso o dono queira confirmar.
+      Com isso, o item B.3 está completo no que depende só de código. tsc/lint/test:critical
+      (154/154) limpos. Commit `d6a22ca`.
+      Próximo: Fase C (tutorial no produto) ou Fase D (segurança — CSP, rate limit, Zod, auditoria
+      de upload).
 - [ ] 8. **Varredura visual das rotas internas**: as 8 rotas de membro + admin nunca foram vistas
       renderizadas (todas as etapas 1–6 foram validadas por renderização estática). Precisa de
       sessão: o login do dono funciona no navegador dele.
