@@ -319,7 +319,27 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       c) feedback de quem conectou (útil / não útil) para calibrar pesos — não existe tabela ainda;
       d) lista de espera de perfil incompleto: hoje sem `looking_for` o motor devolve a mensagem
          "Preencha o que você procura" em vez de sugestão.
-- [ ] 11. **Pendências do dono (só lembrar, não fazer)**: Stripe (3 chaves: STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY, STRIPE_WEBHOOK_SECRET; ele cola), domínio `app.timeescoladenegocios.com.br` (precisa login na Cloudflare e troca de nameservers na HostGator; app antigo é só teste, sem dados reais), teste em celular real.
+- [ ] 11. **Pendências do dono (só lembrar, não fazer)**: Stripe (3 chaves: STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY, STRIPE_WEBHOOK_SECRET; ele cola), login social Google (criar credencial OAuth no Google Cloud Console + colar Client ID/Secret no Supabase — ver item 14), teste em celular real.
+      ~~domínio `app.timeescoladenegocios.com.br`~~ — RESOLVIDO em 2026-12-14: já estava apontado e
+      funcionando (CNAME para `custom-domains.chatgpt.site`, plataforma ChatGPT Sites), confirmado
+      ao vivo (HTTP 200, HTML do app servido). Nada a fazer aqui; a nota anterior sobre nameservers
+      na HostGator estava desatualizada (DNS do domínio é gerenciado pela HostGator, mas só o
+      subdomínio `app` precisava do CNAME, que já existia — não precisou trocar nameservers nem
+      mexer no domínio raiz, que segue servindo o site institucional e o e-mail Titan).
+- [ ] 14. **Login social (Google)**: adicionado em 2026-12-14 (pedido direto do dono) o botão
+      "Entrar/Criar conta com o Google" em `/entrar` e `/criar-conta` (não aparece no fluxo
+      administrativo sem senha), via `supabase.auth.signInWithOAuth({ provider: "google" })`.
+      Reaproveita a rota `app/auth/confirm/route.ts`, que já trata `exchangeCodeForSession` (PKCE) —
+      nenhuma rota nova precisou ser criada. Logo do Google em SVG próprio de 4 cores
+      (`GoogleLogo` em `app/(auth)/auth-form.tsx`), fora do sistema de ícones monocromático
+      (`app/app/icons.tsx`) porque a marca não pode ser recolorida. Commit `825c05d`.
+      FALTA (só o dono, precisa de contas externas): (a) criar credencial OAuth no Google Cloud
+      Console (tipo "Aplicativo da Web", origem JS = `https://app.timeescoladenegocios.com.br`,
+      URI de redirecionamento = a URL de callback OAuth do projeto Supabase); (b) colar o Client
+      ID/Secret resultante em Authentication > Providers > Google no painel do Supabase. Até lá o
+      botão aparece mas o login falha com erro tratado (mensagem amigável, não quebra a tela).
+      Apple (login social) não foi pedido ainda — decisão do dono, exige conta paga no Apple
+      Developer (US$ 99/ano).
 
 ## Como validar cada etapa (sempre)
 1. `npx tsc --noEmit`

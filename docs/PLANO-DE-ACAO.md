@@ -7,7 +7,7 @@ fluxo e confere o resultado**. Nada é marcado pronto por leitura de código.
 
 | Área | Estado | Prova |
 |---|---|---|
-| Landing, login, cadastro, PWA (instalação, offline, ícones) | ✅ no ar | `viewports`, `acessibilidade`, `carregamento` |
+| Landing, login, cadastro, PWA (instalação, offline, ícones) | ✅ no ar; login social Google adicionado (falta o dono criar a credencial OAuth e habilitar no Supabase — ver HANDOFF item 14) | `viewports`, `acessibilidade`, `carregamento` |
 | Cursos (catálogo, player, vídeo Vimeo/YouTube não listado) | ✅ pronto, escola em "Em breve" até haver conteúdo | `area-interna` |
 | Perfil em dois níveis (essencial libera, completo lista) | ✅; assistente `/app/cadastro` (5 etapas) confirmado em 1440px (claro/escuro) e nas etapas 1-2 em 768px | `essential-profile`, varredura 2026-12-09 |
 | **Match** (motor + reciprocidade + tela explicável) | ✅ local, com substituto do Supabase | prova de ponta a ponta 2026-11-16 |
