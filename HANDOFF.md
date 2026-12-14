@@ -290,6 +290,23 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       diretos neste projeto. `tsc --noEmit` (0 erros), `npm run lint` (0 erros, 50 avisos
       pré-existentes) e `npm run test:critical` (162/162) limpos. Fase D.1 (ler CSP real) e D.3
       (Zod nas rotas restantes) seguem pendentes, não-bloqueantes, para quando fizer sentido.
+      2026-12-14 (autopilot, 3º disparo): fechada a Fase C inteira com o item C.2 (guia de "como
+      organizar um evento" / "como publicar um curso" direto na tela do admin). Cartão dispensável
+      no topo de Cursos e aulas e de Eventos e check-in (`app/admin/admin-platform.tsx`), lembrado
+      por aparelho via `localStorage`, uma chave por tela (`time-admin-guide-cursos-seen` /
+      `time-admin-guide-eventos-seen`) — dispensar um não afeta o outro. Lógica pura em
+      `lib/admin-guide.ts` (mesmo padrão de `lib/member-tutorial.ts`), componente em
+      `app/admin/admin-guide.tsx`, CSS novo em `app/admin-refine.css` (não platform.css) usando a
+      mesma paleta fixa que o resto do admin já usa (`--lime`, `#151334`, bordas translúcidas) —
+      o admin ainda não segue os tokens de tema claro/escuro (item B.2 pendente). Verificado ao
+      vivo no dev server (`/dev/login?como=admin&retorno=/admin`, depois clicando em "Cursos e
+      aulas" e "Eventos e check-in" na barra lateral em 1440px): os dois guias aparecem, dispensar
+      o de Cursos não esconde o de Eventos, e o `localStorage` confirma a chave gravada
+      (`time-admin-guide-cursos-seen: "1"`). 4 testes novos em `tests/admin-guide.test.ts`.
+      `tsc`/lint (0 erros)/`test:critical` (166/166) limpos. Próximos itens em aberto, nenhum
+      bloqueante: Fase B.2 (unificar CSS legado do admin/comunidade/benefícios/ouvidoria com
+      `docs/DESIGN-SYSTEM.md`), Fase D.1 (precisa de tráfego real de produção) e D.3 (migrar o
+      resto das rotas para Zod, baixo retorno).
       FALTA do item B.1: Eventos do lado do membro ainda não vista em nenhum breakpoint fino; 390px
       em algumas telas do admin ainda não conferidas nesse breakpoint específico.
       2026-12-14 (autopilot, 6ª rodada): Eventos (membro) conferida em 390px e 1440px, claro e

@@ -375,3 +375,34 @@
     padding-left: 0;
   }
 }
+
+/* Guia "como fazer" dispensável nas telas de Cursos e Eventos (2026-12-14,
+   Fase C.2). O admin ainda não segue os tokens de tema (sempre escuro, ver
+   docs/PLANO-DE-ACAO.md item B.2), então usa a mesma paleta fixa já usada em
+   .admin-heading/.continue-learning (--lime, #151334, bordas translúcidas). */
+.admin-app .admin-guide {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0 0 20px;
+  padding: 16px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: #151334;
+}
+.admin-app .admin-guide-copy strong { display: block; margin-bottom: 8px; color: #fff; font-size: 14px; }
+.admin-app .admin-guide-copy ol { margin: 0; padding-left: 18px; color: #c5c0d0; font-size: 13px; line-height: 1.6; }
+.admin-app .admin-guide-copy ol li + li { margin-top: 4px; }
+.admin-app .admin-guide-dismiss {
+  display: grid;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  margin-left: auto;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  background: transparent;
+  color: #c5c0d0;
+  cursor: pointer;
+}

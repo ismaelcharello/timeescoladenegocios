@@ -48,7 +48,15 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
    Verificado ao vivo em dev (login `/dev/login?como=membro`): aparece no primeiro carregamento de
    `/app`, avança pelos 4 passos, fecha ao terminar ou ao pular, e não aparece mais depois de
    recarregar a página. 3 testes novos em `tests/member-tutorial.test.ts`. Detalhes em HANDOFF.md.
-2. Admin: guia de "como organizar um evento" e "como publicar um curso" na própria tela.
+2. ✅ CONCLUÍDA (2026-12-14) — Admin: guia de "como organizar um evento" e "como publicar um
+   curso" na própria tela. Cartão dispensável com os passos, no topo de Cursos e aulas / Eventos,
+   lembrado por aparelho (cada tela com sua própria chave, independente uma da outra).
+   `lib/admin-guide.ts` (conteúdo + lógica pura, mesmo padrão de `lib/member-tutorial.ts`) +
+   `app/admin/admin-guide.tsx` (componente), CSS em `app/admin-refine.css` com a paleta fixa já
+   usada no admin (ainda não segue os tokens de tema — ver item B.2). Verificado ao vivo em dev
+   (`/dev/login?como=admin`): aparece em Cursos e em Eventos, dispensar um não afeta o outro,
+   permanece dispensado após navegar. 4 testes novos em `tests/admin-guide.test.ts`. Fase C
+   completa.
 
 ### D. Segurança (continuação)
 1. Ler os relatórios da CSP em produção (`/api/csp-report`) e trocá-la para bloqueante.
