@@ -35,7 +35,7 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
 ### B. Design e responsividade em tudo
 1. ✅ CONCLUÍDA (2026-12-14) — Varredura visual logada de TODAS as telas em 390/768/1440 e nos dois temas, com correção do que aparecer (como foi feito em cursos e eventos). 7 bugs reais de CSS/contraste encontrados e corrigidos; detalhes em HANDOFF.md.
 2. Um só sistema: tokens, espaçamentos e tipografia de `docs/DESIGN-SYSTEM.md` aplicados às telas que ainda têm CSS legado (admin, comunidade, benefícios, ouvidoria).
-3. Estados vazio, carregando, erro e offline em cada tela interna, com teste.
+3. ◐ EM ANDAMENTO (2026-12-14) — Estados vazio, carregando, erro e offline em cada tela interna, com teste. Vazio/carregando/erro de API já tratados tela a tela (member-platform.tsx). Achada e corrigida uma lacuna maior: não existia `error.tsx` (boundary do Next.js) em `/app` nem em `/admin` — uma exceção não tratada caía na página de erro genérica do Next.js. Adicionados `app/app/error.tsx` e `app/admin/error.tsx`. Falta: diferenciar "sem internet" do erro genérico dentro de cada tela, e um `global-error.tsx` na raiz (landing, login, legais). Detalhes em HANDOFF.md.
 
 ### C. Tutorial dentro do produto
 1. Primeiro acesso: 4 passos (perfil → cursos → conexões → eventos), dispensável, lembrado por aparelho.

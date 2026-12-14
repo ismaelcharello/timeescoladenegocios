@@ -285,6 +285,29 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       diretório, cadastro, Comunidade, Eventos, Benefícios, Ouvidoria). 7 bugs reais de CSS/contraste
       encontrados e corrigidos ao longo da varredura (ver notas acima). Próximo: Fase B.3 (estados
       vazio/carregando/erro/offline por tela) ou Fase C (tutorial no produto).
+      2026-12-14 (autopilot, 8ª rodada): Fase B.3 — achada uma lacuna real na área interna inteira:
+      não existia NENHUM `error.tsx` (boundary de erro do Next.js App Router) em todo o projeto —
+      nem em `/app`, nem em `/admin`, nem na raiz. Isso significa que qualquer exceção não tratada
+      numa tela de membro ou admin (ex.: uma chamada ao banco que escapa do try/catch interno de
+      `lib/*`) caía na página de erro genérica e sem marca do Next.js, quebrando a experiência
+      visual consistente que o resto da plataforma já tem (os estados vazio/carregando/erro
+      internos de cada tela, como em `member-platform.tsx`, já eram tratados com cuidado — só o caso
+      de exceção NÃO capturada ficava descoberto). Adicionados `app/app/error.tsx` e
+      `app/admin/error.tsx` (client components, exigência do Next.js), com um cartão de erro no
+      mesmo estilo visual já usado em `app/offline/page.tsx` (CSS novo em `app/error-state.css`,
+      dedicado, no padrão de `auth.css`/`legal.css`/`offline.css` — não é um override de
+      admin-refine/member-refine porque é um elemento novo, não um ajuste de um existente): título,
+      texto, botão "Tentar novamente" (chama `reset()`) e link de volta à tela inicial da área.
+      Verificado ao vivo: forçado um `throw` temporário em `ConnectionsPage` e em `AdminPage`
+      (revertido antes do commit — zero diff nesses arquivos), confirmado que o boundary novo
+      aparece corretamente nos dois, em 390px e desktop, e que "Tentar novamente" recupera a tela
+      normal assim que o erro é removido. tsc/lint/test:critical (154/154) limpos. Commit
+      `5528961`.
+      FALTA do item B.3: o mesmo tratamento para distinguir "sem internet" (fetch falhando por
+      offline) de um erro genérico dentro das telas já logadas — hoje cai no mesmo estado de erro
+      genérico de cada tela (`errors.courses`, `errors.connections` etc., em member-platform.tsx),
+      o que é aceitável mas não diferenciado; e um `global-error.tsx` na raiz para erros que
+      aconteçam fora de `/app` e `/admin` (landing, login, páginas legais).
 - [ ] 8. **Varredura visual das rotas internas**: as 8 rotas de membro + admin nunca foram vistas
       renderizadas (todas as etapas 1–6 foram validadas por renderização estática). Precisa de
       sessão: o login do dono funciona no navegador dele.
