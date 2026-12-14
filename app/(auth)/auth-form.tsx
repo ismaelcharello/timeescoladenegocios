@@ -18,6 +18,19 @@ type AuthDraft = {
   email?: string;
 };
 
+// Logo oficial do Google (4 cores): não usa o Icon monocromático (stroke=currentColor)
+// porque a marca do Google não pode ser recolorida nos botões "Entrar com o Google".
+function GoogleLogo() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.4 29.3 35 24 35c-6.1 0-11-4.9-11-11s4.9-11 11-11c2.8 0 5.3 1 7.3 2.8l5.7-5.7C33.6 6.5 29 4.5 24 4.5 13.2 4.5 4.5 13.2 4.5 24S13.2 43.5 24 43.5 43.5 34.8 43.5 24c0-1.2-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.6 15.6 18.9 13 24 13c2.8 0 5.3 1 7.3 2.8l5.7-5.7C33.6 6.5 29 4.5 24 4.5c-7.5 0-14 4.2-17.7 10.2z" />
+      <path fill="#4CAF50" d="M24 43.5c4.9 0 9.4-1.9 12.8-4.9l-5.9-5c-2 1.4-4.5 2.4-6.9 2.4-5.3 0-9.7-2.6-11.3-7l-6.5 5C9.9 39.2 16.4 43.5 24 43.5z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.5l5.9 5C40.5 36 43.5 30.5 43.5 24c0-1.2-.1-2.4-.4-3.5z" />
+    </svg>
+  );
+}
+
 const messages: Record<string, string> = {
   sessao_necessaria: "Entre com sua conta para continuar.",
   sessao_expirada: "Sua sessão expirou. Entre novamente para continuar.",
@@ -49,6 +62,7 @@ export function AuthForm({ mode, supabaseConfig }: { mode: Mode; supabaseConfig:
   const [remember, setRemember] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -216,6 +230,31 @@ export function AuthForm({ mode, supabaseConfig }: { mode: Mode; supabaseConfig:
     }
   }
 
+  async function signInWithGoogle() {
+    setError("");
+    setSuccess("");
+    const supabase = createBrowserSupabaseClient(supabaseConfig, remember);
+    if (!supabase) {
+      setError("O acesso está temporariamente indisponível. Tente novamente em instantes.");
+      return;
+    }
+    const afterOAuth = mode === "signup" ? NEW_MEMBER_ONBOARDING_PATH : returnTo;
+    setGoogleLoading(true);
+    const { error: authError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/confirm?retorno=${encodeURIComponent(afterOAuth)}`,
+      },
+    });
+    if (authError) {
+      setError(humanizeAuthError(authError.message));
+      setGoogleLoading(false);
+    }
+    // Sem erro, o navegador já está sendo redirecionado para o Google.
+  }
+
+  const showOAuth = (mode === "login" && !adminFlow) || mode === "signup";
+
   return (
     <form className="auth-form" method="post" onSubmit={submit} noValidate>
       <button className="auth-back" type="button" onClick={goBack} disabled={loading}>
@@ -313,6 +352,21 @@ export function AuthForm({ mode, supabaseConfig }: { mode: Mode; supabaseConfig:
       <button className="auth-submit" type="submit" disabled={loading || Boolean(success)}>
         {loading ? <><i />Aguarde…</> : adminFlow ? "Receber acesso de administrador" : mode === "login" ? "Entrar na TIME" : mode === "signup" ? "Criar minha conta" : mode === "forgot" ? "Enviar instruções" : "Salvar nova senha"}
       </button>
+
+      {showOAuth ? (
+        <>
+          <div className="auth-divider"><span>ou</span></div>
+          <button
+            type="button"
+            className="auth-oauth-button"
+            onClick={signInWithGoogle}
+            disabled={googleLoading || loading || Boolean(success)}
+          >
+            {googleLoading ? <i /> : <GoogleLogo />}
+            {mode === "signup" ? "Criar conta com o Google" : "Entrar com o Google"}
+          </button>
+        </>
+      ) : null}
 
       <footer>
         {mode === "login" && !adminFlow ? <><p>Ainda não tem conta? <Link href={authHref("/criar-conta")}>Criar conta</Link></p><p className="auth-admin-link"><Link href="/entrar?retorno=/admin">Acesso administrativo</Link></p></> : null}
