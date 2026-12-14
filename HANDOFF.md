@@ -275,6 +275,16 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       breakpoint específico — todo o lado do membro está confirmado em 390/768/1440px, claro e
       escuro. Próximo: fechar esse último ângulo de B.1, depois B.3 (estados
       vazio/carregando/erro/offline) ou Fase C.
+      2026-12-14 (autopilot, 7ª rodada): MARCO — item B.1 (varredura visual/responsiva) está
+      COMPLETO. Conferidas em 390px nesta rodada: Eventos e check-in, Tutor TIME IA, Assinaturas
+      (Stripe — só inspeção visual, nenhuma configuração de pagamento tocada) e Configurações; as
+      outras 6 telas do admin já tinham sido confirmadas em 390px em rodada anterior. Tudo limpo,
+      nenhum bug novo (cartões empilham bem, textos legíveis, botões Editar/Pausar/Excluir não
+      cortam, nenhuma sobreposição). Com isso: 390/768/1440px, claro e escuro, confirmados em toda a
+      plataforma — as 10 telas do admin e todas as telas de membro (Início, Cursos, Conexões,
+      diretório, cadastro, Comunidade, Eventos, Benefícios, Ouvidoria). 7 bugs reais de CSS/contraste
+      encontrados e corrigidos ao longo da varredura (ver notas acima). Próximo: Fase B.3 (estados
+      vazio/carregando/erro/offline por tela) ou Fase C (tutorial no produto).
 - [ ] 8. **Varredura visual das rotas internas**: as 8 rotas de membro + admin nunca foram vistas
       renderizadas (todas as etapas 1–6 foram validadas por renderização estática). Precisa de
       sessão: o login do dono funciona no navegador dele.

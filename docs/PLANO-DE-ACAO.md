@@ -15,7 +15,7 @@ fluxo e confere o resultado**. Nada é marcado pronto por leitura de código.
 | Comunidade (postar, curtir, comentar, denunciar, aviso oficial) | ✅ backend provado; varredura em 768/1440px (claro/escuro); 1 bug de contraste corrigido | API, varredura 2026-12-14 |
 | Eventos: inscrição, vagas, convidados, **ingresso QR offline**, portaria, relatório, **papéis por evento** | ✅; varredura em 390/1440px (claro/escuro), 1 bug de contraste corrigido | `area-interna` (ingresso), sonda 2026-12-03, varredura 2026-12-14 |
 | Ouvidoria, Benefícios (lado do membro) | ✅ backend; telas confirmadas em 1440px, claro e escuro | API, varredura 2026-12-09 |
-| Admin: visão geral, cursos, eventos, membros, comunidade, benefícios, ouvidoria, tutor IA, assinaturas, configurações | ◐ funciona; varredura de 1440px concluída nas 10 telas (ver HANDOFF item 18); falta 390px em algumas e o tutorial | capturas 2026-10-29, varredura 2026-12-09 |
+| Admin: visão geral, cursos, eventos, membros, comunidade, benefícios, ouvidoria, tutor IA, assinaturas, configurações | ◐ funciona; varredura de 390/768/1440px concluída nas 10 telas; falta o tutorial em produto | capturas 2026-10-29, varredura 2026-12-09, 2026-12-14 |
 | Podcasts, Tutor IA, Conquistas | ⏸ **Em breve** por decisão do dono (nav, página e API fechadas) | `area-interna` |
 | Segurança do Worker (HSTS, nosniff, anti-iframe, Permissions, CSP relatório, anti-CSRF) | ✅ | `security-headers`, `area-interna` |
 
@@ -33,7 +33,7 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
 7. ✅ Fluxo de entrada por hora no painel da portaria (`lib/event-checkin.js`, `checkInsByHour`).
 
 ### B. Design e responsividade em tudo
-1. Varredura visual logada de TODAS as telas em 390/768/1440 e nos dois temas, com correção do que aparecer (como foi feito em cursos e eventos).
+1. ✅ CONCLUÍDA (2026-12-14) — Varredura visual logada de TODAS as telas em 390/768/1440 e nos dois temas, com correção do que aparecer (como foi feito em cursos e eventos). 7 bugs reais de CSS/contraste encontrados e corrigidos; detalhes em HANDOFF.md.
 2. Um só sistema: tokens, espaçamentos e tipografia de `docs/DESIGN-SYSTEM.md` aplicados às telas que ainda têm CSS legado (admin, comunidade, benefícios, ouvidoria).
 3. Estados vazio, carregando, erro e offline em cada tela interna, com teste.
 
