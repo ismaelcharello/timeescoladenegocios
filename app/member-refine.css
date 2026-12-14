@@ -833,3 +833,11 @@ html[data-resolved="light"] .member-app .reference-event-body > div > b {
 
 /* Selo "Em breve" na navegação (2026-11-16): áreas controladas por lib/feature-status.ts. */
 .mf-badge.mf-badge-soon { padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: none; }
+
+/* Nome do convidado em "Seus convidados" (evento): em platform.css o span cai, sem querer,
+   no seletor mais específico .reference-event-body > div > span (rosa #ff8dec, pensado pro
+   selo "INSCRIÇÕES ENCERRADAS"), por estar dentro do mesmo wrapper. No card escuro (padrão)
+   até funciona por acaso, mas no card claro vira rosa claro sobre branco (~2:1 de contraste).
+   Usa os mesmos tons de texto secundário já usados no resto do card. */
+.reference-event-body .member-event-guests > span { color: #c9c5d3; }
+html[data-resolved="light"] .member-app .reference-event-body .member-event-guests > span { color: #5e596c; }
