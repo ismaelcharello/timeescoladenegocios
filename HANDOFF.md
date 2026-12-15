@@ -737,6 +737,35 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       `/dev/login?como=membro|admin` rotineiramente; só a suspeita específica de overscroll, que
       exigia medir `getComputedStyle`, tinha ficado pra trás). `tsc --noEmit` (0 erros), `npm run
       lint` (0 erros) e `npm run test:critical` (166/166) limpos.
+- [x] 24. **Fase B — confirma `global-error.tsx` em build de produção e acha bug real de fonte**
+      (2026-12-15, autopilot, 12º disparo). A Fase B.3 (item 3 de `docs/PLANO-DE-ACAO.md`) tinha
+      deixado pendente "confirmar `global-error.tsx` visualmente em build de produção (só funciona
+      em prod, não em dev)" — fechei essa verificação. Rodei o build real:
+      `SITES_ENV_READY=1 SITES_PROJECT_ROOT=... npx vinext build` (o wrapper `npm run build` exige
+      `timeout` do GNU coreutils, que este Mac não tem — chamei `vinext build` direto com as
+      mesmas variáveis de ambiente que o wrapper configura) e subi localmente com
+      `npx wrangler dev --config dist/server/wrangler.json --port 8788 --local --compatibility-date
+      2026-05-22` (nunca contra produção — tudo local). Pra disparar o `global-error.tsx` de
+      verdade (só ativa quando o próprio `RootLayout` quebra), adicionei um `throw` temporário no
+      topo de `app/layout.tsx`, rebuildei, testei, e revertei antes de qualquer commit — `git diff
+      app/layout.tsx` confirmado zero depois (mesma técnica já usada numa rodada anterior, 2026-10-28).
+      RESULTADO: a página aparece corretamente, MAS achei um bug real nessa verificação —
+      `app/error-state.css` nunca declarava `font-family` em lugar nenhum (o comentário do próprio
+      `global-error.tsx` explica que ele não carrega `design-tokens.css`/`globals.css`, só
+      `error-state.css`, e esse arquivo tinha fallback literal pra toda `var()` MENOS pra fonte).
+      Medido via `getComputedStyle` no build de produção real: `h1`/`p`/`body` computavam
+      `"Times"` (serif do navegador) em vez da fonte da marca — visualmente claro, o título da
+      página de erro aparecia com uma tipografia serifada destoante do resto do app (sans em
+      tudo). Corrigido com `font-family: var(--font-sans, system-ui, -apple-system,
+      BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif)` em `.app-error-page`, mesmo fallback
+      literal de `--font-sans` (`design-tokens.css`) usado nas outras `var()` do arquivo.
+      Reconfirmado ao vivo, mesmo build: `h1` passou a computar `system-ui` (sans). Limpei os
+      artefatos locais do build (`dist/`, `.sites-runtime/`) depois — já são gitignored, não
+      aparecem no commit. `tsc --noEmit` (0 erros), `npm run lint` (0 erros) e
+      `npm run test:critical` (166/166) limpos, rodados contra o código-fonte normal (não precisa
+      do build de produção pra validar — só pra reproduzir visualmente o `global-error.tsx`).
+      Com isso, o item 3 da Fase B.3 está 100% fechado (só sobra a parte "não bloqueante" de
+      diferenciar offline de erro genérico, registrada à parte).
 
 ## Como validar cada etapa (sempre)
 1. `npx tsc --noEmit`

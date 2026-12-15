@@ -5,6 +5,13 @@
   place-items: center;
   background: var(--bg, #050829);
   color: var(--text, #f4f4fb);
+  /* Sem design-tokens.css/globals.css carregado aqui (ver comentário de
+     global-error.tsx), font-family nunca foi declarado — o navegador caía
+     no serif padrão (Times) em vez da fonte da marca. Medido ao vivo via
+     getComputedStyle em build de produção: h1/p/body computavam "Times".
+     Mesmo fallback literal de --font-sans (design-tokens.css), repetido
+     aqui pela mesma razão dos outros var() deste arquivo. */
+  font-family: var(--font-sans, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
 }
 .app-error-card {
   width: min(440px, 100%);
