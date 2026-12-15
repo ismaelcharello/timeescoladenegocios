@@ -10,6 +10,7 @@ import TimeLogo from "@/app/time-logo";
 import { Icon, type IconName } from "@/app/app/icons";
 import MemberFrame from "@/app/app/member-frame";
 import type { NavItem } from "@/app/app/member-nav";
+import { friendlyErrorMessage } from "@/lib/friendly-error";
 
 type AdminSection = "visao" | "cursos" | "membros" | "eventos" | "comunidade" | "beneficios" | "ouvidoria" | "tutor" | "financeiro" | "config";
 type AdminIdentity = { email: string; name: string };
@@ -202,7 +203,7 @@ function MembersAdmin({ data }: { data: AdminData }) {
       const payload = await response.json() as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível alterar o acesso.");
       window.location.reload();
-    } catch (error) { setUpdateError(error instanceof Error ? error.message : "Não foi possível alterar o acesso."); }
+    } catch (error) { setUpdateError(friendlyErrorMessage(error, "Não foi possível alterar o acesso.")); }
     finally { setUpdatingId(null); }
   }
 
@@ -219,7 +220,7 @@ function MembersAdmin({ data }: { data: AdminData }) {
       const payload = await response.json() as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível alterar a validade.");
       window.location.reload();
-    } catch (error) { setUpdateError(error instanceof Error ? error.message : "Não foi possível alterar a validade."); }
+    } catch (error) { setUpdateError(friendlyErrorMessage(error, "Não foi possível alterar a validade.")); }
     finally { setUpdatingId(null); }
   }
 
@@ -283,7 +284,7 @@ function EventTeamPanel({ eventId }: { eventId: number }) {
       const payload = await response.json() as { collaborators?: EventTeamMember[]; error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível carregar a equipe.");
       setItems(payload.collaborators ?? []);
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Falha ao carregar a equipe."); }
+    } catch (requestError) { setError(friendlyErrorMessage(requestError, "Falha ao carregar a equipe.")); }
     finally { setLoading(false); }
   }
 
@@ -293,7 +294,7 @@ function EventTeamPanel({ eventId }: { eventId: number }) {
       const payload = await response.json() as { collaborators?: EventTeamMember[]; error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível carregar a equipe.");
       if (active) setItems(payload.collaborators ?? []);
-    }).catch((requestError) => { if (active) setError(requestError instanceof Error ? requestError.message : "Falha ao carregar a equipe."); })
+    }).catch((requestError) => { if (active) setError(friendlyErrorMessage(requestError, "Falha ao carregar a equipe.")); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [eventId]);
@@ -307,7 +308,7 @@ function EventTeamPanel({ eventId }: { eventId: number }) {
       const payload = await response.json() as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível adicionar.");
       setEmail(""); await load();
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Não foi possível adicionar."); }
+    } catch (requestError) { setError(friendlyErrorMessage(requestError, "Não foi possível adicionar.")); }
     finally { setSaving(false); }
   }
 
@@ -318,7 +319,7 @@ function EventTeamPanel({ eventId }: { eventId: number }) {
       const payload = await response.json() as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível remover.");
       await load();
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Não foi possível remover."); }
+    } catch (requestError) { setError(friendlyErrorMessage(requestError, "Não foi possível remover.")); }
     finally { setSaving(false); }
   }
 
@@ -356,7 +357,7 @@ function EventsAdmin() {
       const payload = await response.json() as { events?: ManagedEvent[]; error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível carregar os eventos.");
       setItems(payload.events ?? []);
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Falha ao carregar eventos."); }
+    } catch (requestError) { setError(friendlyErrorMessage(requestError, "Falha ao carregar eventos.")); }
     finally { setLoading(false); }
   }
 
@@ -366,7 +367,7 @@ function EventsAdmin() {
       const payload = await response.json() as { events?: ManagedEvent[]; error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível carregar os eventos.");
       if (active) setItems(payload.events ?? []);
-    }).catch((requestError) => { if (active) setError(requestError instanceof Error ? requestError.message : "Falha ao carregar eventos."); })
+    }).catch((requestError) => { if (active) setError(friendlyErrorMessage(requestError, "Falha ao carregar eventos.")); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
@@ -383,7 +384,7 @@ function EventsAdmin() {
       const payload = await response.json() as { url?: string; error?: string };
       if (!response.ok || !payload.url) throw new Error(payload.error ?? "Não foi possível enviar a capa.");
       setDraft((current) => current ? { ...current, bannerUrl: payload.url! } : current);
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Não foi possível enviar a capa."); }
+    } catch (requestError) { setError(friendlyErrorMessage(requestError, "Não foi possível enviar a capa.")); }
     finally { setSaving(false); }
   }
 
@@ -397,7 +398,7 @@ function EventsAdmin() {
       const payload = await response.json() as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível salvar o evento.");
       setDraft(null); setNotice(draft.id ? "Evento atualizado." : "Evento criado como rascunho."); await loadEvents();
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Não foi possível salvar o evento."); }
+    } catch (requestError) { setError(friendlyErrorMessage(requestError, "Não foi possível salvar o evento.")); }
     finally { setSaving(false); }
   }
 
@@ -408,7 +409,7 @@ function EventsAdmin() {
       const payload = await response.json() as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível excluir o evento.");
       setNotice("Evento excluído."); setPendingDelete(null); await loadEvents();
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Não foi possível excluir o evento."); }
+    } catch (requestError) { setError(friendlyErrorMessage(requestError, "Não foi possível excluir o evento.")); }
     finally { setSaving(false); }
   }
 
@@ -468,7 +469,7 @@ function CommunityAdmin({ data, onReload }: { data: AdminData; onReload: () => P
       const payload = await response.json() as { posts?: ModerationPost[]; comments?: ModerationComment[]; reports?: ModerationReport[]; error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível carregar a moderação.");
       if (active) setModeration({ posts: payload.posts ?? [], comments: payload.comments ?? [], reports: payload.reports ?? [] });
-    }).catch((requestError) => { if (active) setError(requestError instanceof Error ? requestError.message : "Não foi possível carregar a moderação."); });
+    }).catch((requestError) => { if (active) setError(friendlyErrorMessage(requestError, "Não foi possível carregar a moderação.")); });
     return () => { active = false; };
   }, []);
 
@@ -480,7 +481,7 @@ function CommunityAdmin({ data, onReload }: { data: AdminData; onReload: () => P
       const payload = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível publicar o aviso.");
       setAnnouncement(""); setNotice("Aviso publicado para a comunidade."); await onReload();
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Não foi possível publicar."); }
+    } catch (requestError) { setError(friendlyErrorMessage(requestError, "Não foi possível publicar.")); }
     finally { setSending(false); }
   }
 
@@ -491,7 +492,7 @@ function CommunityAdmin({ data, onReload }: { data: AdminData; onReload: () => P
       const payload = await response.json() as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível concluir a moderação.");
       await Promise.all([loadModeration(), onReload()]); setNotice("Moderação atualizada.");
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Não foi possível concluir a moderação."); }
+    } catch (requestError) { setError(friendlyErrorMessage(requestError, "Não foi possível concluir a moderação.")); }
     finally { setSending(false); }
   }
 
@@ -551,7 +552,7 @@ function BenefitsAdmin() {
       const payload = await response.json() as { benefits?: AdminBenefit[]; error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível carregar os benefícios.");
       if (active) setItems(payload.benefits ?? []);
-    }).catch((requestError) => { if (active) setError(requestError instanceof Error ? requestError.message : "Falha ao carregar benefícios."); })
+    }).catch((requestError) => { if (active) setError(friendlyErrorMessage(requestError, "Falha ao carregar benefícios.")); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
@@ -565,7 +566,7 @@ function BenefitsAdmin() {
       const payload = await response.json() as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível salvar o benefício.");
       await loadBenefits(); setEditing(null); setNotice("Benefício salvo e persistido.");
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Não foi possível salvar o benefício."); }
+    } catch (requestError) { setError(friendlyErrorMessage(requestError, "Não foi possível salvar o benefício.")); }
     finally { setSaving(false); }
   }
 
@@ -576,7 +577,7 @@ function BenefitsAdmin() {
       const payload = await response.json() as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível alterar o status.");
       await loadBenefits(); setNotice(status === "active" ? "Benefício ativado." : status === "inactive" ? "Benefício desativado." : "Benefício marcado como Em breve.");
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Não foi possível alterar o status."); }
+    } catch (requestError) { setError(friendlyErrorMessage(requestError, "Não foi possível alterar o status.")); }
     finally { setSaving(false); }
   }
 
@@ -612,7 +613,7 @@ function OmbudsmanAdmin() {
       const payload = await response.json() as { messages?: OmbudsmanMessage[]; error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível carregar a Ouvidoria.");
       if (active) setMessages(payload.messages ?? []);
-    }).catch((requestError) => { if (active) setError(requestError instanceof Error ? requestError.message : "Falha ao carregar a Ouvidoria."); })
+    }).catch((requestError) => { if (active) setError(friendlyErrorMessage(requestError, "Falha ao carregar a Ouvidoria.")); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
@@ -625,7 +626,7 @@ function OmbudsmanAdmin() {
       const payload = await response.json() as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível atualizar o status.");
       await loadMessages(); setNotice("Status da mensagem atualizado e persistido.");
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Não foi possível atualizar o status."); }
+    } catch (requestError) { setError(friendlyErrorMessage(requestError, "Não foi possível atualizar o status.")); }
     finally { setSaving(false); }
   }
 
@@ -649,7 +650,7 @@ function TutorAdmin({ data }: { data: AdminData }) {
       const payload = (await response.json()) as { settings?: TutorConfig; error?: string };
       if (!response.ok || !payload.settings) throw new Error(payload.error ?? "Não foi possível carregar a configuração.");
       if (active) setConfig(payload.settings);
-    }).catch((requestError) => { if (active) setError(requestError instanceof Error ? requestError.message : "Falha ao carregar."); }).finally(() => { if (active) setLoading(false); });
+    }).catch((requestError) => { if (active) setError(friendlyErrorMessage(requestError, "Falha ao carregar.")); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
 
@@ -660,7 +661,7 @@ function TutorAdmin({ data }: { data: AdminData }) {
       const payload = (await response.json()) as { settings?: TutorConfig; error?: string };
       if (!response.ok || !payload.settings) throw new Error(payload.error ?? "Não foi possível salvar.");
       setConfig(payload.settings); setNotice("Configuração do Tutor salva.");
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Não foi possível salvar."); }
+    } catch (requestError) { setError(friendlyErrorMessage(requestError, "Não foi possível salvar.")); }
     finally { setSaving(false); }
   }
 
@@ -717,7 +718,7 @@ function CourseModal({ course, onClose, onSaved }: { course: AdminCourse | null;
       setNotice("Conteúdo atualizado.");
       return true;
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Não foi possível atualizar o conteúdo.");
+      setError(friendlyErrorMessage(requestError, "Não foi possível atualizar o conteúdo."));
       setNotice("");
       return false;
     } finally { setSaving(false); }
@@ -797,7 +798,7 @@ function CourseModal({ course, onClose, onSaved }: { course: AdminCourse | null;
       if (!uploaded.key) throw new Error("O arquivo não retornou uma chave válida.");
       await updateContent({ action: "material.upsert", lessonId: item.id, title: uploaded.name || file.name, kind: "file", storageKey: uploaded.key, externalUrl: null, mimeType: uploaded.type || file.type, status: "published", position: item.materials.length });
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Não foi possível enviar o material.");
+      setError(friendlyErrorMessage(requestError, "Não foi possível enviar o material."));
       setNotice("");
       setSaving(false);
     }
@@ -840,7 +841,7 @@ function CourseModal({ course, onClose, onSaved }: { course: AdminCourse | null;
       const payload = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível salvar o curso.");
       setNotice("Curso salvo."); await onSaved(); onClose();
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Não foi possível salvar."); setNotice(""); }
+    } catch (requestError) { setError(friendlyErrorMessage(requestError, "Não foi possível salvar.")); setNotice(""); }
     finally { setSaving(false); }
   }
 
@@ -898,7 +899,7 @@ export default function AdminPlatform({ admin }: { admin: AdminIdentity }) {
         if (active) setData(payload);
       })
       .catch((requestError) => {
-        if (active) setError(requestError instanceof Error ? requestError.message : "Falha ao carregar.");
+        if (active) setError(friendlyErrorMessage(requestError, "Falha ao carregar."));
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -929,5 +930,5 @@ export default function AdminPlatform({ admin }: { admin: AdminIdentity }) {
   const adminNav = { primary: adminNavItems.slice(0, 5), more: adminNavItems.slice(5) };
   const adminIds = new Set<string>(adminMenu.map((item) => item.id));
 
-  return <MemberFrame variant="admin" active={section} member={{ name: admin.name, email: admin.email, isAdmin: true }} nav={adminNav} spaIds={adminIds} onNavigate={(id) => navigateTo(id as AdminSection)} brandBadge="ADMIN" accountLinks={[{ label: "Ver área de membros", href: "/app", icon: "external" }]} showBilling={false} sheetTitle="Mais áreas administrativas" topbarSlot={<span className="mf-topbar-date">{date}</span>}><div className="admin-content">{loading ? <AdminLoading /> : error || !data ? <AdminError message={error || "Dados indisponíveis."} retry={() => { setLoading(true); void loadData().catch((requestError) => setError(requestError instanceof Error ? requestError.message : "Falha ao carregar.")).finally(() => setLoading(false)); }} /> : <>{section === "visao" ? <Overview data={data} admin={admin} onNewCourse={() => setEditingCourse("new")} /> : null}{section === "cursos" ? <CoursesAdmin courses={data.courses} onNewCourse={() => setEditingCourse("new")} onEditCourse={setEditingCourse} /> : null}{section === "membros" ? <MembersAdmin data={data} /> : null}{section === "eventos" ? <EventsAdmin /> : null}{section === "comunidade" ? <CommunityAdmin data={data} onReload={loadData} /> : null}{section === "beneficios" ? <BenefitsAdmin /> : null}{section === "ouvidoria" ? <OmbudsmanAdmin /> : null}{section === "tutor" ? <TutorAdmin data={data} /> : null}{section === "financeiro" ? <StripeFinanceAdmin /> : null}{section === "config" ? <SettingsAdmin admin={admin} /> : null}</>}</div>{editingCourse ? <CourseModal key={editingCourse === "new" ? "new" : editingCourse.id} course={editingCourse === "new" ? null : editingCourse} onClose={() => setEditingCourse(null)} onSaved={loadData} /> : null}</MemberFrame>;
+  return <MemberFrame variant="admin" active={section} member={{ name: admin.name, email: admin.email, isAdmin: true }} nav={adminNav} spaIds={adminIds} onNavigate={(id) => navigateTo(id as AdminSection)} brandBadge="ADMIN" accountLinks={[{ label: "Ver área de membros", href: "/app", icon: "external" }]} showBilling={false} sheetTitle="Mais áreas administrativas" topbarSlot={<span className="mf-topbar-date">{date}</span>}><div className="admin-content">{loading ? <AdminLoading /> : error || !data ? <AdminError message={error || "Dados indisponíveis."} retry={() => { setLoading(true); void loadData().catch((requestError) => setError(friendlyErrorMessage(requestError, "Falha ao carregar."))).finally(() => setLoading(false)); }} /> : <>{section === "visao" ? <Overview data={data} admin={admin} onNewCourse={() => setEditingCourse("new")} /> : null}{section === "cursos" ? <CoursesAdmin courses={data.courses} onNewCourse={() => setEditingCourse("new")} onEditCourse={setEditingCourse} /> : null}{section === "membros" ? <MembersAdmin data={data} /> : null}{section === "eventos" ? <EventsAdmin /> : null}{section === "comunidade" ? <CommunityAdmin data={data} onReload={loadData} /> : null}{section === "beneficios" ? <BenefitsAdmin /> : null}{section === "ouvidoria" ? <OmbudsmanAdmin /> : null}{section === "tutor" ? <TutorAdmin data={data} /> : null}{section === "financeiro" ? <StripeFinanceAdmin /> : null}{section === "config" ? <SettingsAdmin admin={admin} /> : null}</>}</div>{editingCourse ? <CourseModal key={editingCourse === "new" ? "new" : editingCourse.id} course={editingCourse === "new" ? null : editingCourse} onClose={() => setEditingCourse(null)} onSaved={loadData} /> : null}</MemberFrame>;
 }

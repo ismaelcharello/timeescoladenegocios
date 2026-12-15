@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNo
 import TimeLogo from "../time-logo";
 import { Icon, type IconName } from "./icons";
 import { MORE_NAV, PRIMARY_NAV, SPA_SECTIONS, type NavItem } from "./member-nav";
+import { friendlyErrorMessage } from "@/lib/friendly-error";
 
 type ThemePreference = "system" | "light" | "dark";
 type BeforeInstallPromptEvent = Event & { prompt: () => Promise<void> };
@@ -169,7 +170,7 @@ export default function MemberFrame({
       if (!response.ok || !payload.url) throw new Error(payload.error || "Não foi possível abrir sua assinatura.");
       window.location.href = payload.url;
     } catch (requestError) {
-      setBillingError(requestError instanceof Error ? requestError.message : "Não foi possível abrir sua assinatura.");
+      setBillingError(friendlyErrorMessage(requestError, "Não foi possível abrir sua assinatura."));
     } finally {
       setBillingLoading(false);
     }

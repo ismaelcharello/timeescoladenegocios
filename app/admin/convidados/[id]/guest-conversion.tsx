@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "@/app/app/icons";
+import { friendlyErrorMessage } from "@/lib/friendly-error";
 
 type Candidate = { id: number; fullName: string; email: string };
 
@@ -18,7 +19,7 @@ export default function GuestConversion({ guestId, candidates, convertedMemberId
       const payload = await response.json() as { error?: string; notice?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível vincular.");
       setNotice(payload.notice ?? "Vínculo salvo.");
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Não foi possível vincular."); }
+    } catch (requestError) { setError(friendlyErrorMessage(requestError, "Não foi possível vincular.")); }
     finally { setSaving(false); }
   }
 

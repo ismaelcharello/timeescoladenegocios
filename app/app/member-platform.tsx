@@ -8,6 +8,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "re
 import { getEmbedVideoUrl, getExternalVideoProvider } from "@/lib/video-hosting";
 import { courseThumbnailLibrary } from "@/lib/course-thumbnails";
 import { selectHomeCourse, selectHomePosts, selectNextEvent } from "@/lib/member-home";
+import { friendlyErrorMessage } from "@/lib/friendly-error";
 import MemberFrame from "./member-frame";
 import { Icon, type IconName } from "./icons";
 
@@ -643,7 +644,7 @@ function CommunityPostCard({ post, onUpdate, onRemove }: { post: CommunityPost; 
       if (action === "like") onUpdate({ likedByMe: payload.active, likesCount: Math.max(0, post.likesCount + (payload.active ? 1 : -1)) });
       else onUpdate({ savedByMe: payload.active });
     } catch (error) {
-      setInteractionError(error instanceof Error ? error.message : "Não foi possível registrar a interação.");
+      setInteractionError(friendlyErrorMessage(error, "Não foi possível registrar a interação."));
     }
   }
 
@@ -658,7 +659,7 @@ function CommunityPostCard({ post, onUpdate, onRemove }: { post: CommunityPost; 
       setComments(payload.comments ?? []);
       setCommentsLoaded(true);
     } catch (error) {
-      setInteractionError(error instanceof Error ? error.message : "Não foi possível carregar os comentários.");
+      setInteractionError(friendlyErrorMessage(error, "Não foi possível carregar os comentários."));
     } finally {
       setCommentsLoading(false);
     }
@@ -684,7 +685,7 @@ function CommunityPostCard({ post, onUpdate, onRemove }: { post: CommunityPost; 
       setCommentText("");
       onUpdate({ commentsCount: post.commentsCount + 1 });
     } catch (error) {
-      setInteractionError(error instanceof Error ? error.message : "Não foi possível publicar o comentário.");
+      setInteractionError(friendlyErrorMessage(error, "Não foi possível publicar o comentário."));
     } finally {
       setCommentsLoading(false);
     }
@@ -707,7 +708,7 @@ function CommunityPostCard({ post, onUpdate, onRemove }: { post: CommunityPost; 
       const payload = await response.json() as { post?: { content: string }; error?: string };
       if (!response.ok || !payload.post) throw new Error(payload.error ?? "Não foi possível editar a publicação.");
       onUpdate({ content: payload.post.content });
-    } catch (error) { setInteractionError(error instanceof Error ? error.message : "Não foi possível editar a publicação."); }
+    } catch (error) { setInteractionError(friendlyErrorMessage(error, "Não foi possível editar a publicação.")); }
   }
 
   async function deletePost() {
@@ -718,7 +719,7 @@ function CommunityPostCard({ post, onUpdate, onRemove }: { post: CommunityPost; 
       const payload = await response.json() as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível excluir a publicação.");
       onRemove();
-    } catch (error) { setInteractionError(error instanceof Error ? error.message : "Não foi possível excluir a publicação."); }
+    } catch (error) { setInteractionError(friendlyErrorMessage(error, "Não foi possível excluir a publicação.")); }
   }
 
   async function reportPost() {
@@ -729,7 +730,7 @@ function CommunityPostCard({ post, onUpdate, onRemove }: { post: CommunityPost; 
       const payload = await response.json() as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível enviar a denúncia.");
       setSharingNotice("Enviado para revisão");
-    } catch (error) { setInteractionError(error instanceof Error ? error.message : "Não foi possível enviar a denúncia."); }
+    } catch (error) { setInteractionError(friendlyErrorMessage(error, "Não foi possível enviar a denúncia.")); }
   }
 
   async function deleteComment(comment: CommunityComment) {
@@ -740,7 +741,7 @@ function CommunityPostCard({ post, onUpdate, onRemove }: { post: CommunityPost; 
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível excluir o comentário.");
       setComments((current) => current.filter((item) => item.id !== comment.id));
       onUpdate({ commentsCount: Math.max(0, post.commentsCount - 1) });
-    } catch (error) { setInteractionError(error instanceof Error ? error.message : "Não foi possível excluir o comentário."); }
+    } catch (error) { setInteractionError(friendlyErrorMessage(error, "Não foi possível excluir o comentário.")); }
   }
 
   return <article id={`publicacao-${post.id}`} className={`community-post reference-social-post ${post.official ? "official-real-post" : ""}`}>
@@ -821,7 +822,7 @@ function CommunitySection({ member, posts, setPosts, loading, error, reload }: {
         label: file.name.slice(0, 160),
       }]);
     } catch (requestError) {
-      const rawMessage = requestError instanceof Error ? requestError.message : "";
+      const rawMessage = friendlyErrorMessage(requestError, "");
       setAttachmentError(/failed to fetch/i.test(rawMessage) ? "Não foi possível conectar ao envio agora. Verifique sua conexão e tente novamente." : rawMessage || "Não foi possível enviar a mídia.");
     } finally {
       setUploading(false);
@@ -845,7 +846,7 @@ function CommunitySection({ member, posts, setPosts, loading, error, reload }: {
       setAttachments([]);
       setOfferDraft({ title: "", company: "", benefit: "", discount: "", conditions: "", validUntil: "", contact: "" });
     } catch (requestError) {
-      const rawMessage = requestError instanceof Error ? requestError.message : "";
+      const rawMessage = friendlyErrorMessage(requestError, "");
       setPublishError(/failed to fetch/i.test(rawMessage) ? "Não foi possível conectar à comunidade agora. Sua publicação não foi enviada; tente novamente." : rawMessage || "Não foi possível publicar.");
     } finally {
       setPublishing(false);
@@ -914,7 +915,7 @@ function TutorSection({ courses, member }: { courses: Course[]; member: Member }
       if (!response.ok || !data.answer) throw new Error(data.error ?? "Não foi possível responder agora.");
       setMessages((current) => [...current, { id: `${id}-answer`, role: "assistant", text: data.answer!, citations: data.citations, grounded: data.grounded }]);
     } catch (requestError) {
-      setMessages((current) => [...current, { id: `${id}-error`, role: "assistant", text: requestError instanceof Error ? requestError.message : "Não foi possível responder agora.", grounded: false }]);
+      setMessages((current) => [...current, { id: `${id}-error`, role: "assistant", text: friendlyErrorMessage(requestError, "Não foi possível responder agora."), grounded: false }]);
     } finally {
       setSending(false);
     }
@@ -980,7 +981,7 @@ function AgendaSection({ member, events, loading, error, onCommunity, reload }: 
       setActionNotice(action === "register" ? "Inscrição confirmada com sucesso." : "Inscrição cancelada com sucesso.");
       return true;
     } catch (requestError) {
-      setActionError(requestError instanceof Error ? requestError.message : "Não foi possível atualizar sua inscrição.");
+      setActionError(friendlyErrorMessage(requestError, "Não foi possível atualizar sua inscrição."));
       return false;
     } finally {
       setActionId(null);
@@ -997,7 +998,7 @@ function AgendaSection({ member, events, loading, error, onCommunity, reload }: 
       if (action === "add-guest") setGuestEvent(null);
       setActionNotice(action === "add-guest" ? "Convidado adicionado com sucesso." : "Convidado removido com sucesso.");
       return true;
-    } catch (requestError) { setActionError(requestError instanceof Error ? requestError.message : "Não foi possível atualizar o convidado."); return false; }
+    } catch (requestError) { setActionError(friendlyErrorMessage(requestError, "Não foi possível atualizar o convidado.")); return false; }
     finally { setActionId(null); }
   }
 
@@ -1117,7 +1118,7 @@ function CourseModal({ course, onClose, onRefresh }: { course: Course; onClose: 
       setRating(own?.rating ?? 0);
       setComment(own?.comment ?? "");
     } catch (error) {
-      setReviewError(error instanceof Error ? error.message : "Não foi possível carregar os recursos da aula.");
+      setReviewError(friendlyErrorMessage(error, "Não foi possível carregar os recursos da aula."));
     } finally {
       setReviewsLoading(false);
     }
@@ -1141,7 +1142,7 @@ function CourseModal({ course, onClose, onRefresh }: { course: Course; onClose: 
         setSavedNote(content);
         setNoteLoadedFor(lessonId);
       }
-    }).catch((error) => { if (active) setNoteError(error instanceof Error ? error.message : "Não foi possível carregar sua anotação."); });
+    }).catch((error) => { if (active) setNoteError(friendlyErrorMessage(error, "Não foi possível carregar sua anotação.")); });
     return () => { active = false; };
   }, [lessonId]);
 
@@ -1155,7 +1156,7 @@ function CourseModal({ course, onClose, onRefresh }: { course: Course; onClose: 
       if (!response.ok) throw new Error(data.error ?? "Não foi possível salvar o progresso.");
       await onRefresh();
     } catch (requestError) {
-      setProgressError(requestError instanceof Error ? requestError.message : "Não foi possível salvar o progresso.");
+      setProgressError(friendlyErrorMessage(requestError, "Não foi possível salvar o progresso."));
     } finally {
       setSavingProgress(false);
     }
@@ -1175,7 +1176,7 @@ function CourseModal({ course, onClose, onRefresh }: { course: Course; onClose: 
       await loadExperience(lesson.id);
       await onRefresh();
     } catch (requestError) {
-      setReviewError(requestError instanceof Error ? requestError.message : "Não foi possível avaliar.");
+      setReviewError(friendlyErrorMessage(requestError, "Não foi possível avaliar."));
     } finally {
       setSavingReview(false);
     }
@@ -1193,7 +1194,7 @@ function CourseModal({ course, onClose, onRefresh }: { course: Course; onClose: 
       setNoteNotice(quiet ? "Salvo automaticamente." : "Anotação salva na sua conta.");
       return true;
     } catch (error) {
-      setNoteError(error instanceof Error ? error.message : "Não foi possível salvar sua anotação.");
+      setNoteError(friendlyErrorMessage(error, "Não foi possível salvar sua anotação."));
       return false;
     } finally {
       setSavingNote(false);
@@ -1328,9 +1329,9 @@ export default function MemberPlatform({ member, schoolStatus = "active", initia
     });
     void Promise.allSettled([coursesRequest, communityRequest, eventsRequest]).then((results) => {
       if (!active) return;
-      if (results[0].status === "rejected") setCoursesError(results[0].reason instanceof Error ? results[0].reason.message : "Falha ao carregar cursos.");
-      if (results[1].status === "rejected") setCommunityError(results[1].reason instanceof Error ? results[1].reason.message : "Falha ao carregar comunidade.");
-      if (results[2].status === "rejected") setEventsError(results[2].reason instanceof Error ? results[2].reason.message : "Falha ao carregar eventos.");
+      if (results[0].status === "rejected") setCoursesError(friendlyErrorMessage(results[0].reason, "Falha ao carregar cursos."));
+      if (results[1].status === "rejected") setCommunityError(friendlyErrorMessage(results[1].reason, "Falha ao carregar comunidade."));
+      if (results[2].status === "rejected") setEventsError(friendlyErrorMessage(results[2].reason, "Falha ao carregar eventos."));
       setCoursesLoading(false);
       setCommunityLoading(false);
       setEventsLoading(false);
@@ -1349,7 +1350,7 @@ export default function MemberPlatform({ member, schoolStatus = "active", initia
         if (active) setPodcasts(payload.episodes ?? []);
       })
       .catch((requestError: unknown) => {
-        if (active) setPodcastsError(requestError instanceof Error ? requestError.message : "Falha ao carregar podcasts.");
+        if (active) setPodcastsError(friendlyErrorMessage(requestError, "Falha ao carregar podcasts."));
       })
       .finally(() => { if (active) setPodcastsLoading(false); });
     return () => { active = false; };
@@ -1389,12 +1390,12 @@ export default function MemberPlatform({ member, schoolStatus = "active", initia
           {section === "cursos" ? !canUse("courses") ? <><PageHeading kicker="ESCOLA TIME" title="Conteúdo que transforma conhecimento em resultado." description="A Escola TIME é exclusiva para membros ativos e cortesias válidas." /><MembershipGate area="a Escola TIME" /></> : schoolComingSoon ? <SchoolComingSoon /> : <><CoursesSection courses={courses} loading={coursesLoading} error={coursesError} search={search} onOpen={openCourse} />{!hasRequiredProfile ? <ProfileGate completeness={profileCompleteness} missingFields={missingFields} area="os cursos" /> : null}</> : null}
           {section === "podcasts" ? features.podcasts === "coming_soon" ? <FeatureComingSoon area="podcasts" /> : <PodcastsSection episodes={podcasts} loading={podcastsLoading} error={podcastsError} canListen={canUse("podcasts")} /> : null}
           {section === "tutor" ? features.tutor === "coming_soon" ? <FeatureComingSoon area="tutor" /> : !canUse("courses") ? <><PageHeading kicker="TUTOR TIME IA" title="Conhecimento com fonte, não improviso." description="O Tutor TIME é exclusivo para membros ativos." /><MembershipGate area="o Tutor TIME" /></> : <TutorSection courses={courses} member={member} /> : null}
-          {section === "comunidade" ? !canUse("community") ? <><PageHeading kicker="TIME COMMUNITY" title="Comunidade TIME" description="Conheça o ambiente e torne-se membro para participar." /><MembershipGate area="a comunidade" /></> : !hasRequiredProfile ? <><PageHeading kicker="TIME COMMUNITY" title="Comunidade TIME" description="Complete os campos essenciais do perfil para participar." /><ProfileGate completeness={profileCompleteness} missingFields={missingFields} area="a comunidade" /></> : <CommunitySection member={member} posts={posts} setPosts={setPosts} loading={communityLoading} error={communityError} reload={async () => { setCommunityLoading(true); try { await loadCommunity(); } catch (requestError) { setCommunityError(requestError instanceof Error ? requestError.message : "Falha ao carregar."); } finally { setCommunityLoading(false); } }} /> : null}
-          {section === "agenda" ? !canUse("events") ? <><PageHeading kicker="EVENTOS TIME" title="Presença que vira conexão." description="A agenda completa e as inscrições são exclusivas para membros." /><MembershipGate area="os eventos e inscrições" /></> : <AgendaSection member={member} events={events} loading={eventsLoading} error={eventsError} onCommunity={() => navigateTo("comunidade")} reload={async () => { setEventsLoading(true); try { await loadEvents(); } catch (requestError) { setEventsError(requestError instanceof Error ? requestError.message : "Falha ao carregar eventos."); } finally { setEventsLoading(false); } }} /> : null}
+          {section === "comunidade" ? !canUse("community") ? <><PageHeading kicker="TIME COMMUNITY" title="Comunidade TIME" description="Conheça o ambiente e torne-se membro para participar." /><MembershipGate area="a comunidade" /></> : !hasRequiredProfile ? <><PageHeading kicker="TIME COMMUNITY" title="Comunidade TIME" description="Complete os campos essenciais do perfil para participar." /><ProfileGate completeness={profileCompleteness} missingFields={missingFields} area="a comunidade" /></> : <CommunitySection member={member} posts={posts} setPosts={setPosts} loading={communityLoading} error={communityError} reload={async () => { setCommunityLoading(true); try { await loadCommunity(); } catch (requestError) { setCommunityError(friendlyErrorMessage(requestError, "Falha ao carregar.")); } finally { setCommunityLoading(false); } }} /> : null}
+          {section === "agenda" ? !canUse("events") ? <><PageHeading kicker="EVENTOS TIME" title="Presença que vira conexão." description="A agenda completa e as inscrições são exclusivas para membros." /><MembershipGate area="os eventos e inscrições" /></> : <AgendaSection member={member} events={events} loading={eventsLoading} error={eventsError} onCommunity={() => navigateTo("comunidade")} reload={async () => { setEventsLoading(true); try { await loadEvents(); } catch (requestError) { setEventsError(friendlyErrorMessage(requestError, "Falha ao carregar eventos.")); } finally { setEventsLoading(false); } }} /> : null}
           {section === "conquistas" ? features.conquistas === "coming_soon" ? <FeatureComingSoon area="conquistas" /> : <AchievementsSection courses={courses} /> : null}
         </div>
 
-      {activeCourse && !schoolComingSoon ? <CourseModal course={activeCourse} onClose={() => setActiveCourse(null)} onRefresh={async () => { try { await loadCourses(); } catch (requestError) { setCoursesError(requestError instanceof Error ? requestError.message : "Não foi possível atualizar."); } }} /> : null}
+      {activeCourse && !schoolComingSoon ? <CourseModal course={activeCourse} onClose={() => setActiveCourse(null)} onRefresh={async () => { try { await loadCourses(); } catch (requestError) { setCoursesError(friendlyErrorMessage(requestError, "Não foi possível atualizar.")); } }} /> : null}
       <MemberTutorial />
       {membershipPromptOpen ? <div className="membership-prompt" role="dialog" aria-modal="true" aria-label="Acesso exclusivo"><button className="lesson-modal-backdrop" aria-label="Fechar" onClick={() => setMembershipPromptOpen(false)} /><section><button aria-label="Fechar" onClick={() => setMembershipPromptOpen(false)}><Icon name="close" size={18} /></button><span>EXCLUSIVO PARA MEMBROS</span><h2>{profilePromptOpen ? "Complete seu perfil para assistir" : "Ative sua participação na TIME"}</h2><p>{profilePromptOpen ? "Para liberar os cursos, preencha os dados essenciais do seu perfil. Leva poucos minutos e melhora suas conexões." : "Seu cadastro está pronto. Ao tornar-se membro, você libera cursos, networking, comunidade e eventos empresariais."}</p>{profilePromptOpen ? <a href="/app/cadastro">Completar perfil</a> : <a href="/checkout">Ver formas de participação</a>}</section></div> : null}
     </MemberFrame>

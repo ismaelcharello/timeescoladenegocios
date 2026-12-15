@@ -767,6 +767,28 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       Com isso, o item 3 da Fase B.3 está 100% fechado (só sobra a parte "não bloqueante" de
       diferenciar offline de erro genérico, registrada à parte).
 
+- [x] 25. **Fase B — mensagem de "sem conexão" real, não mais vazamento de erro em inglês**
+      (2026-12-15, autopilot, 13º disparo). Último item não-bloqueante da Fase B.3: diferenciar
+      "sem internet" do erro genérico dentro de cada tela. Ao investigar, achei um bug pior do
+      que "não diferenciado" — confirmado ao vivo simulando offline (fetch real rejeitando como
+      `TypeError`) num fetch real do app: o botão "Marcar como concluída" de uma aula mostrava
+      literalmente `Failed to fetch` (string crua do Chrome, em inglês) do lado do botão, porque
+      todo o app usa `catch (error) { error instanceof Error ? error.message : "fallback pt-br" }`
+      — e uma falha de rede do navegador É um `Error` (TypeError), então nunca cai no fallback
+      em português. Criado `lib/friendly-error.ts` (`friendlyErrorMessage(error, fallback)`):
+      detecta falha de rede (TypeError com mensagem conhecida de Chrome/Firefox/Safari, ou
+      `navigator.onLine === false`) e devolve uma mensagem fixa em português; senão preserva a
+      mensagem de erro de API (já em português, vinda da própria rota) ou o fallback. Substituído
+      o padrão repetido (54 ocorrências) nos 5 arquivos de cliente fora do fluxo de pagamento:
+      `member-platform.tsx`, `member-frame.tsx`, `admin-platform.tsx`,
+      `guest-conversion.tsx`, `podcast-admin.tsx`. **Intencionalmente não tocado**:
+      `app/checkout/checkout-client.tsx`, `app/checkout/sucesso/success-client.tsx`,
+      `app/admin/stripe-finance.tsx` — mesmo padrão existe lá, mas é fluxo de pagamento/Stripe,
+      fora do escopo do autopilot (nunca mexer, mesmo em algo pequeno). Teste novo
+      `tests/friendly-error.test.ts` (6 casos) adicionado à lista do `test:critical`. `tsc --noEmit`
+      (0 erros), `npm run lint` (0 erros, mesmos 50 avisos de `<img>` de sempre) e
+      `npm run test:critical` (171/172 — 1 skip pré-existente, sem relação) limpos.
+
 ## Como validar cada etapa (sempre)
 1. `npx tsc --noEmit`
 2. `npm run test:critical` e `node --test tests/event-checkin.test.mjs tests/rendered-html.test.mjs tests/course-experience.test.mjs tests/school-coming-soon.test.mjs tests/landing-course-carousel.test.mjs`
