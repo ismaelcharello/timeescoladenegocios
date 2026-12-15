@@ -50,12 +50,23 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
    `.admin-toolbar input`. Override em `app/admin-refine.css` (Parte 7) usando
    `var(--surface-2)`/`var(--text)`/`var(--border-strong)`, confirmado ao vivo em 1440px: campo
    agora escuro e consistente com o resto do cartão. `tsc`/lint (0 erros)/`test:critical`
-   (166/166) limpos — mudança só de CSS, sem lógica nova para testar. Fase B.2 fica aqui: não
-   achado mais nenhum resto óbvio de CSS legado sem token nas telas conferidas; o que falta é
-   conferir o restante das telas do admin (Tutor, Assinaturas, Configurações) com a mesma atenção,
-   não feito ainda por tempo.
+   (166/166) limpos — mudança só de CSS, sem lógica nova para testar.
+   4ª rodada, mesmo dia: confirmado por `grep` + ao vivo que a mesma pegadinha de especificidade
+   também afetava o textarea "Orientação adicional" em Tutor TIME IA (`.ai-config-card textarea`,
+   platform.css ~166, mesmo empate de especificidade com a rede de segurança ~4241). Achado
+   curioso no caminho: o `<select>` "Tom de voz" ao lado tinha o MESMO bug de CSS (mesma regra,
+   mesma especificidade), mas não aparecia quebrado — o app força `color-scheme: dark` na raiz, e
+   o Chromium pinta o widget nativo de `<select>` com o tema escuro do sistema por conta disso,
+   ignorando o `background-color` do autor; então ele "escapava" do bug por um comportamento de
+   navegador, não por estar realmente corrigido. Corrigidos os dois juntos em
+   `app/admin-refine.css` (Parte 8), mesma fórmula de tokens da Parte 7. `tsc`/lint (0 erros)/
+   `test:critical` (166/166) limpos, confirmado ao vivo em 1440px (zoom na área do formulário).
+   Fase B.2 fica aqui por hoje: Cursos, Membros, Eventos, Benefícios, Ouvidoria, Comunidade e
+   Tutor TIME IA conferidos, nenhum outro resto achado. Falta conferir Configurações (não
+   Assinaturas — essa tela é `StripeFinanceAdmin`, renderiza pagamento/Stripe, fora do escopo do
+   autopilot por contrato, nem deve ser olhada por este disparo).
    Também notado, sem relação com CSS: a tela Comunidade do admin às vezes mostra um erro
-   "Unexpected end of JSON input" ao carregar em dev (intermitente — não reapareceu na 3ª
+   "Unexpected end of JSON input" ao carregar em dev (intermitente — não reapareceu nesta
    verificação) — pode ser limitação do ambiente de dev/seed, não confirmado se acontece em
    produção; fica registrado para checar se voltar a aparecer.
 3. ✅ CONCLUÍDA no que depende só de código (2026-12-14) — Estados vazio, carregando, erro e offline em cada tela interna. Vazio/carregando/erro de API já tratados tela a tela (member-platform.tsx). Achada e corrigida uma lacuna maior: não existia NENHUM `error.tsx`/`not-found.tsx`/`global-error.tsx` (boundaries do Next.js) em todo o projeto — uma exceção não tratada, ou uma rota sem match, caía na página genérica e sem marca do Next.js. Adicionados `app/app/error.tsx`, `app/admin/error.tsx`, `app/global-error.tsx` e `app/not-found.tsx`. Falta (não bloqueante): diferenciar "sem internet" do erro genérico dentro de cada tela (hoje usa a mesma mensagem genérica, aceitável mas não diferenciado); e confirmar `global-error.tsx` visualmente em build de produção (só funciona em prod, não em dev — `tsc` confirma que segue a API do Next.js). Detalhes em HANDOFF.md.

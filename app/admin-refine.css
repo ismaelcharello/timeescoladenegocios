@@ -433,3 +433,33 @@
 .admin-app .announcement-composer > textarea:focus-visible {
   border-color: var(--focus);
 }
+
+/* =================================================================
+   Parte 8 — Tutor TIME IA (admin): campo de orientação adicional em
+   caixa branca (2026-12-14, Fase B.2)
+   Mesma pegadinha da Parte 7: `.ai-config-card select, .ai-config-card
+   textarea` (platform.css ~166) já define fundo escuro translúcido, mas
+   empata em especificidade (0,1,1) com a rede de segurança de contraste
+   `.admin-app :is(input, textarea, select)` (platform.css ~4241) e perde
+   por vir antes no arquivo. Confirmado ao vivo em 1440px: o textarea de
+   "Orientação adicional" aparecia em caixa branca. O `<select>` de "Tom
+   de voz" escapou por outro motivo (não por especificidade): o app força
+   `color-scheme: dark` na raiz, e o Chromium pinta o próprio widget
+   nativo do select com o tema escuro do sistema, ignorando o
+   background-color do autor — então ele já parecia certo, mas por um
+   comportamento de navegador não controlado por este CSS, não por
+   intenção. Cobrir os dois juntos deixa a regra explícita em vez de
+   depender desse comportamento. */
+.admin-app .ai-config-card select,
+.admin-app .ai-config-card textarea {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.admin-app .ai-config-card textarea::placeholder {
+  color: var(--text-muted);
+}
+.admin-app .ai-config-card select:focus-visible,
+.admin-app .ai-config-card textarea:focus-visible {
+  border-color: var(--focus);
+}

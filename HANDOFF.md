@@ -379,6 +379,33 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       Benefícios, Ouvidoria, Comunidade): nenhum outro resto óbvio de legado sem token achado.
       Falta ainda conferir Tutor TIME IA, Assinaturas e Configurações com a mesma atenção — não
       feito nesta rodada por tempo, fica para a próxima.
+      2026-12-15 (autopilot, 7º disparo): conferido Tutor TIME IA (admin) com a mesma atenção.
+      Primeiro verifiquei o que era "Assinaturas" no menu lateral: é a seção `financeiro` →
+      componente `StripeFinanceAdmin` (admin-platform.tsx) — tela de pagamento/Stripe, então fora
+      do escopo do autopilot por contrato; não abri nem toquei nela.
+      Achado e corrigido: o textarea "Orientação adicional" em Tutor TIME IA
+      (`.ai-config-card textarea`, platform.css ~166) tinha a MESMA pegadinha de especificidade da
+      Parte 7 (empata (0,1,1) com a rede de segurança de contraste `.admin-app :is(input, textarea,
+      select)`, platform.css ~4241, e perde por vir antes no arquivo) — confirmado ao vivo em
+      1440px: caixa branca dentro do cartão escuro.
+      Achado curioso no caminho: o `<select>` "Tom de voz" ao lado tem a MESMA regra CSS e a MESMA
+      pegadinha, mas não aparecia quebrado. Investigando com `getComputedStyle` via
+      javascript_tool, confirmei que o `background-color` computado dos dois elementos era
+      idêntico (branco) — a diferença visual vinha de `color-scheme: dark` forçado na raiz do app:
+      o Chromium pinta o WIDGET NATIVO de um `<select>` com o tema escuro do sistema operacional
+      quando `color-scheme: dark` está ativo, ignorando o `background-color` do autor nesse caso
+      específico — um comportamento de navegador, não uma correção real no CSS. Registrando aqui
+      para não ser "redescoberto": um select pode parecer certo e estar com a mesma regra quebrada
+      por baixo; não confiar em cor "parecer OK" sem checar `getComputedStyle`.
+      Corrigidos os dois juntos (select e textarea) em `app/admin-refine.css` (Parte 8), mesma
+      fórmula de tokens da Parte 7 (`var(--surface-2)`, `var(--text)`, `var(--border-strong)`).
+      `tsc --noEmit` (0 erros), `npm run lint` (0 erros, 50 avisos pré-existentes) e
+      `npm run test:critical` (166/166) limpos — mudança só de CSS. Confirmado ao vivo com zoom na
+      área do formulário: textarea agora escuro, igual ao select.
+      Dou a Fase B.2 por fechada nas telas conferidas até aqui (Cursos, Membros, Eventos,
+      Benefícios, Ouvidoria, Comunidade, Tutor TIME IA): nenhum outro resto achado. Falta só
+      Configurações (tela simples, cards de status — já parecia OK na inspeção visual rápida da 6ª
+      rodada, mas não conferida com o mesmo rigor; Assinaturas fica de fora por ser Stripe).
       FALTA do item B.1: Eventos do lado do membro ainda não vista em nenhum breakpoint fino; 390px
       em algumas telas do admin ainda não conferidas nesse breakpoint específico.
       2026-12-14 (autopilot, 6ª rodada): Eventos (membro) conferida em 390px e 1440px, claro e
