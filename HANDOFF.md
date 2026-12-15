@@ -406,6 +406,33 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       Benefícios, Ouvidoria, Comunidade, Tutor TIME IA): nenhum outro resto achado. Falta só
       Configurações (tela simples, cards de status — já parecia OK na inspeção visual rápida da 6ª
       rodada, mas não conferida com o mesmo rigor; Assinaturas fica de fora por ser Stripe).
+      2026-12-15 (autopilot, 8º disparo): conferida Configurações (admin) — tela sem nenhum
+      input/select/textarea (só cards informativos e link "Sair da conta"), fundo fixo `#0a0b1b`
+      consistente, nada quebrado. Revarri `platform.css` procurando outras ocorrências da mesma
+      pegadinha de especificidade fora do que já foi conferido: achei `.offer-form` (mesma regra
+      quebrada, mas exclusiva de `app/admin/stripe-finance.tsx` — Stripe, não tocado por contrato)
+      e `.event-checkin-search`/`.event-checkin-add-guest` (fundo branco É intencional — tela
+      separada de check-in de portaria em `app/admin/eventos/[id]/check-in/check-in-console.tsx`,
+      fora de `.admin-app`, não afetada pela rede de segurança de contraste). Nenhum outro resto
+      achado dentro do escopo seguro. Dou a Fase B.2 por FECHADA.
+      Achado um bug real fora do escopo de CSS, no mesmo processo de abrir o admin repetidas vezes
+      ao vivo: toda vez que a sessão era aberta, o React disparava "Hydration failed because the
+      server rendered text didn't match the client" no console de dev, e um banner vermelho
+      cobria a tela até eu clicar em "Dismiss" (eu já tinha visto isso antes nesta sessão e tratado
+      como "artefato de dev, fora de escopo" — virou escopo quando parei pra investigar). Causa:
+      `app/admin/admin-platform.tsx` calculava `const date = new
+      Intl.DateTimeFormat("pt-BR",...).format(new Date()).toUpperCase()` direto no corpo do
+      componente (Client Component renderizado no servidor) — servidor e cliente formatam a data
+      em instantes (e possivelmente fusos horários) diferentes, então o HTML que o servidor manda
+      não bate com o que o cliente calcularia, e o React descarta a árvore inteira e re-renderiza
+      do zero no cliente ao perceber. Corrigido: `date` virou `useState("")` preenchido dentro de
+      um `useEffect` (mesmo padrão já usado em `install-prompt.tsx`/`member-tutorial.tsx`/
+      `admin-guide.tsx` — função nomeada dentro do efeito, pelo motivo já documentado nessas
+      outras correções) — primeiro render (servidor e cliente) mostra a data vazia, igual dos dois
+      lados, só depois do mount o cliente calcula e preenche. `tsc --noEmit` (0 erros),
+      `npm run lint` (0 erros) e `npm run test:critical` (166/166) limpos. Confirmado ao vivo:
+      abri `/admin` em aba nova duas vezes (estado limpo, sem cache de navegação anterior) — sem
+      banner de erro, sem nada no console.
       FALTA do item B.1: Eventos do lado do membro ainda não vista em nenhum breakpoint fino; 390px
       em algumas telas do admin ainda não conferidas nesse breakpoint específico.
       2026-12-14 (autopilot, 6ª rodada): Eventos (membro) conferida em 390px e 1440px, claro e

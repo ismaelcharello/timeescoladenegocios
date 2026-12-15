@@ -15,7 +15,7 @@ fluxo e confere o resultado**. Nada é marcado pronto por leitura de código.
 | Comunidade (postar, curtir, comentar, denunciar, aviso oficial) | ✅ backend provado; varredura em 768/1440px (claro/escuro); 1 bug de contraste corrigido | API, varredura 2026-12-14 |
 | Eventos: inscrição, vagas, convidados, **ingresso QR offline**, portaria, relatório, **papéis por evento** | ✅; varredura em 390/1440px (claro/escuro), 1 bug de contraste corrigido | `area-interna` (ingresso), sonda 2026-12-03, varredura 2026-12-14 |
 | Ouvidoria, Benefícios (lado do membro) | ✅ backend; telas confirmadas em 1440px, claro e escuro | API, varredura 2026-12-09 |
-| Admin: visão geral, cursos, eventos, membros, comunidade, benefícios, ouvidoria, tutor IA, assinaturas, configurações | ◐ funciona; varredura de 390/768/1440px concluída nas 10 telas; falta o tutorial em produto | capturas 2026-10-29, varredura 2026-12-09, 2026-12-14 |
+| Admin: visão geral, cursos, eventos, membros, comunidade, benefícios, ouvidoria, tutor IA, assinaturas, configurações | ✅ funciona; varredura de 390/768/1440px concluída; tutorial em produto feito (Fase C.2); CSS legado reapontado para os tokens nas telas conferidas (Fase B.2 fechada, exceto Assinaturas/Stripe, fora do escopo do autopilot) | capturas 2026-10-29, varredura 2026-12-09/14/15 |
 | Podcasts, Tutor IA, Conquistas | ⏸ **Em breve** por decisão do dono (nav, página e API fechadas) | `area-interna` |
 | Segurança do Worker (HSTS, nosniff, anti-iframe, Permissions, CSP relatório, anti-CSRF) | ✅ | `security-headers`, `area-interna` |
 
@@ -34,7 +34,7 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
 
 ### B. Design e responsividade em tudo
 1. ✅ CONCLUÍDA (2026-12-14) — Varredura visual logada de TODAS as telas em 390/768/1440 e nos dois temas, com correção do que aparecer (como foi feito em cursos e eventos). 7 bugs reais de CSS/contraste encontrados e corrigidos; detalhes em HANDOFF.md.
-2. ◐ Um só sistema: tokens, espaçamentos e tipografia de `docs/DESIGN-SYSTEM.md` aplicados às
+2. ✅ CONCLUÍDA (2026-12-15) — Um só sistema: tokens, espaçamentos e tipografia de `docs/DESIGN-SYSTEM.md` aplicados às
    telas que ainda têm CSS legado. Correção de escopo, 2ª rodada (2026-12-14): a entrada anterior
    deste item estava errada — dizia que "o admin inteiro" precisava de um redesenho do zero. Lendo
    `app/admin-refine.css` por completo, uma sessão anterior **já fez boa parte desse trabalho**:
@@ -61,15 +61,36 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
    navegador, não por estar realmente corrigido. Corrigidos os dois juntos em
    `app/admin-refine.css` (Parte 8), mesma fórmula de tokens da Parte 7. `tsc`/lint (0 erros)/
    `test:critical` (166/166) limpos, confirmado ao vivo em 1440px (zoom na área do formulário).
-   Fase B.2 fica aqui por hoje: Cursos, Membros, Eventos, Benefícios, Ouvidoria, Comunidade e
-   Tutor TIME IA conferidos, nenhum outro resto achado. Falta conferir Configurações (não
-   Assinaturas — essa tela é `StripeFinanceAdmin`, renderiza pagamento/Stripe, fora do escopo do
-   autopilot por contrato, nem deve ser olhada por este disparo).
+   5ª rodada (2026-12-15): conferido Configurações — sem nenhum input/select/textarea (só cards
+   informativos e link "Sair da conta"), fundo fixo `#0a0b1b` consistente com o resto do admin,
+   nada quebrado. Também revarri `platform.css` procurando outras ocorrências da mesma pegadinha
+   de especificidade (`select`/`textarea` com fundo escuro perdendo para a rede de segurança de
+   contraste) fora do que já foi conferido: achei `.offer-form` (tem a mesma regra, mas é
+   exclusiva de `app/admin/stripe-finance.tsx` — Stripe, fora do escopo do autopilot, não tocado) e
+   `.event-checkin-search`/`.event-checkin-add-guest` (fundo branco de propósito — tela separada
+   do check-in de portaria, fora de `.admin-app`, não afetada pela rede de segurança). Nenhum outro
+   resto achado dentro do escopo seguro. Dou a Fase B.2 por **fechada**: Cursos, Membros, Eventos,
+   Benefícios, Ouvidoria, Comunidade, Tutor TIME IA e Configurações seguem os tokens ou já usavam
+   paleta fixa consistente; Assinaturas (Stripe) fica de fora por contrato.
    Também notado, sem relação com CSS: a tela Comunidade do admin às vezes mostra um erro
    "Unexpected end of JSON input" ao carregar em dev (intermitente — não reapareceu nesta
    verificação) — pode ser limitação do ambiente de dev/seed, não confirmado se acontece em
    produção; fica registrado para checar se voltar a aparecer.
 3. ✅ CONCLUÍDA no que depende só de código (2026-12-14) — Estados vazio, carregando, erro e offline em cada tela interna. Vazio/carregando/erro de API já tratados tela a tela (member-platform.tsx). Achada e corrigida uma lacuna maior: não existia NENHUM `error.tsx`/`not-found.tsx`/`global-error.tsx` (boundaries do Next.js) em todo o projeto — uma exceção não tratada, ou uma rota sem match, caía na página genérica e sem marca do Next.js. Adicionados `app/app/error.tsx`, `app/admin/error.tsx`, `app/global-error.tsx` e `app/not-found.tsx`. Falta (não bloqueante): diferenciar "sem internet" do erro genérico dentro de cada tela (hoje usa a mesma mensagem genérica, aceitável mas não diferenciado); e confirmar `global-error.tsx` visualmente em build de produção (só funciona em prod, não em dev — `tsc` confirma que segue a API do Next.js). Detalhes em HANDOFF.md.
+4. ✅ CONCLUÍDA (2026-12-15) — Bug real achado durante a varredura da Fase B.2 (fora do escopo de
+   CSS, mas achado no mesmo processo de conferir o admin ao vivo): a data no topo do painel admin
+   ("15 DE DEZ. DE 2026") disparava um erro de hidratação do React em dev ("Hydration failed
+   because the server rendered text didn't match the client") toda vez que a sessão era aberta.
+   Causa: `app/admin/admin-platform.tsx` calculava `new Intl.DateTimeFormat(...).format(new
+   Date())` direto no corpo do componente (Client Component com SSR) — o servidor formata a data
+   num instante, o cliente reformata no seu próprio (instante ligeiramente diferente, e
+   potencialmente fuso horário diferente do Worker), e o React rejeita a árvore inteira e
+   re-renderiza do zero no cliente. Corrigido movendo o cálculo para dentro de um `useEffect`
+   (mesmo padrão já usado em `install-prompt.tsx`/`member-tutorial.tsx`/`admin-guide.tsx`): o
+   primeiro render (servidor e cliente) mostra a data vazia, igual dos dois lados, e só depois do
+   `mount` o cliente calcula e preenche — sem mismatch. Confirmado ao vivo: abri o admin em aba
+   nova (estado limpo) duas vezes, sem o erro de hidratação nem no console nem na tela.
+   `tsc --noEmit` (0 erros), `npm run lint` (0 erros) e `npm run test:critical` (166/166) limpos.
 
 ### C. Tutorial dentro do produto
 1. ✅ CONCLUÍDA (2026-12-14) — Primeiro acesso: 4 passos (perfil → cursos → conexões → eventos),

@@ -905,7 +905,13 @@ export default function AdminPlatform({ admin }: { admin: AdminIdentity }) {
   }, []);
 
   function navigateTo(nextSection: AdminSection) { setSection(nextSection); window.scrollTo({ top: 0, behavior: "smooth" }); }
-  const date = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).format(new Date()).toUpperCase();
+  const [date, setDate] = useState("");
+  useEffect(() => {
+    const formatar = () => {
+      setDate(new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).format(new Date()).toUpperCase());
+    };
+    formatar();
+  }, []);
 
   const adminHints: Record<string, string> = {
     visao: "Resumo da plataforma",
