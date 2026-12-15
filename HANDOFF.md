@@ -674,6 +674,25 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       sistema de pagamento). Upgrade futuro para um contador durável (D1 ou KV) depende de uma
       migração de produção ou de um binding KV novo — ambos fora do que autopilot pode fazer
       sozinho; registrar aqui se/quando o dono quiser avançar nisso.
+- [x] 21. **Fase B — fecha a lacuna do assistente de perfil em 768px** (2026-12-15, autopilot,
+      9º disparo). Fase B.1/B.2/B.3 já constavam ✅ CONCLUÍDA e C também; revisei o texto da B.1 e
+      notei que a própria entrada dizia explicitamente "confirmado... nas etapas 1-2 em 768px" —
+      ou seja, as etapas 3, 4 e 5 do assistente `/app/cadastro` nunca tinham sido conferidas nesse
+      breakpoint. Logado como membro (`/dev/login?como=membro`, perfil demo com 59% completo, cai
+      direto na etapa 5), testei ao vivo em 768px: etapa 5 (Revisão) claro e escuro, etapa 3
+      ("Sobre a empresa", navegando pelo botão "Editar") claro e escuro, etapa 4 ("Conexões
+      desejadas") claro e escuro — usando `localStorage.setItem('time-theme', 'light'|'dark')` +
+      reload para trocar de tema (chave confirmada em `app/layout.tsx`). Nenhum bug de CSS
+      encontrado: textareas, labels obrigatórios (`*`), placeholders e texto preenchido ficam
+      corretos nos dois temas. Resultado é a varredura do assistente de 5 etapas agora coberta em
+      768px nas 5 etapas (as etapas 1-2 já estavam, de rodada anterior). Sem alteração de código —
+      nada para rodar em `tsc`/lint além do que já estava limpo (não há commit de código nesta
+      etapa, só de documentação em `docs/PLANO-DE-ACAO.md` e aqui).
+      Próximo item em aberto do plano (não resolvido aqui, fica para quando o dono quiser): Fase
+      D.1, ler os relatórios de CSP em produção — continua exigindo `wrangler tail` coincidindo com
+      tráfego real do Worker, o que um disparo isolado de autopilot não consegue garantir; D.3 e
+      D.5 já documentados como fechados/dependentes do dono nas rodadas anteriores. Fase E inteira
+      é "Depende do dono".
 
 ## Como validar cada etapa (sempre)
 1. `npx tsc --noEmit`

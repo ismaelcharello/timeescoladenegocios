@@ -9,7 +9,7 @@ fluxo e confere o resultado**. Nada é marcado pronto por leitura de código.
 |---|---|---|
 | Landing, login, cadastro, PWA (instalação, offline, ícones) | ✅ no ar; login social Google concluído e verificado ao vivo (credencial OAuth criada, publicada em produção, habilitada no Supabase — ver HANDOFF item 14) | `viewports`, `acessibilidade`, `carregamento` |
 | Cursos (catálogo, player, vídeo Vimeo/YouTube não listado) | ✅ pronto, escola em "Em breve" até haver conteúdo | `area-interna` |
-| Perfil em dois níveis (essencial libera, completo lista) | ✅; assistente `/app/cadastro` (5 etapas) confirmado em 1440px (claro/escuro) e nas etapas 1-2 em 768px | `essential-profile`, varredura 2026-12-09 |
+| Perfil em dois níveis (essencial libera, completo lista) | ✅; assistente `/app/cadastro` (5 etapas) confirmado em 1440px e 768px, claro e escuro, nas 5 etapas | `essential-profile`, varredura 2026-12-09/15 |
 | **Match** (motor + reciprocidade + tela explicável) | ✅ local, com substituto do Supabase | prova de ponta a ponta 2026-11-16 |
 | Diretório e perfil público | ✅ local | idem |
 | Comunidade (postar, curtir, comentar, denunciar, aviso oficial) | ✅ backend provado; varredura em 768/1440px (claro/escuro); 1 bug de contraste corrigido | API, varredura 2026-12-14 |
@@ -91,6 +91,14 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
    `mount` o cliente calcula e preenche — sem mismatch. Confirmado ao vivo: abri o admin em aba
    nova (estado limpo) duas vezes, sem o erro de hidratação nem no console nem na tela.
    `tsc --noEmit` (0 erros), `npm run lint` (0 erros) e `npm run test:critical` (166/166) limpos.
+5. ✅ CONCLUÍDA (2026-12-15) — Fechava uma lacuna real na varredura do item 1: o assistente de
+   perfil `/app/cadastro` só tinha sido confirmado em 768px nas etapas 1-2 (a entrada anterior
+   dizia isso explicitamente). Conferidas ao vivo as etapas 3 ("Sobre a empresa") e 4 ("Conexões
+   desejadas") em 768px, claro e escuro — textareas, placeholders e estado preenchido/vazio
+   corretos nos quatro casos, nenhum bug de CSS encontrado. As etapas 1-2-5 já estavam confirmadas
+   (1440px) ou foram conferidas de novo nesta rodada (etapa 5, 768px, ambos os temas). Varredura do
+   assistente de 5 etapas em 768px agora completa nas 5 etapas, ambos os temas. Sem alteração de
+   código (nenhum bug achado); não há o que rodar em `tsc`/lint/test além do que já estava limpo.
 
 ### C. Tutorial dentro do produto
 1. ✅ CONCLUÍDA (2026-12-14) — Primeiro acesso: 4 passos (perfil → cursos → conexões → eventos),
