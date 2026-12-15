@@ -1,9 +1,12 @@
 import { and, asc, eq, isNull, or } from "drizzle-orm";
+import { z } from "zod";
 import { getDb } from "@/db";
 import { courses, courseModules, lessons, tutorSettings } from "@/db/schema";
 import { getAuthorizedMember } from "@/lib/access";
 import { comingSoonResponse, isFeatureComingSoon } from "@/lib/feature-status";
 import { checkRateLimit, rateLimitKey, rateLimitResponse } from "@/lib/rate-limit";
+
+const askSchema = z.object({ message: z.string().trim().min(2).max(1600) });
 
 type AuthorizedSource = {
   id: string;
@@ -179,13 +182,17 @@ export async function POST(request: Request) {
   if (!limit.allowed) return rateLimitResponse(limit.retryAfterSeconds);
 
   try {
-    const payload = (await request.json()) as { message?: string };
-    const message = payload.message?.trim() ?? "";
-    if (message.length < 2 || message.length > 1600) {
-      return Response.json(
-        { error: "Envie uma pergunta entre 2 e 1.600 caracteres." },
-        { status: 400 },
-      );
+    let message: string;
+    try {
+      message = askSchema.parse(await request.json()).message;
+    } catch (parseError) {
+      if (parseError instanceof z.ZodError) {
+        return Response.json(
+          { error: "Envie uma pergunta entre 2 e 1.600 caracteres." },
+          { status: 400 },
+        );
+      }
+      throw parseError;
     }
 
     const [library, configuration] = await Promise.all([

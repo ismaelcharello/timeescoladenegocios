@@ -307,6 +307,31 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       bloqueante: Fase B.2 (unificar CSS legado do admin/comunidade/benefícios/ouvidoria com
       `docs/DESIGN-SYSTEM.md`), Fase D.1 (precisa de tráfego real de produção) e D.3 (migrar o
       resto das rotas para Zod, baixo retorno).
+      2026-12-14 (autopilot, 4º disparo): investiguei a Fase B.2 antes de tentar mexer — lendo
+      `app/member-refine.css`, achei que o item estava com a descrição desatualizada:
+      comunidade/benefícios/ouvidoria do lado do MEMBRO já seguem os tokens de tema (retemam certo
+      em claro/escuro) desde uma rodada anterior; o que falta de verdade é o painel ADMIN inteiro,
+      que usa uma paleta fixa sempre escura (`--lime`, `#151334`...) escrita antes dos tokens
+      existirem — não é "um bug para corrigir", é um redesenho de milhares de linhas que não cabe
+      em um incremento de autopilot (risco real de quebrar o painel inteiro visualmente). Corrigida
+      a descrição em `docs/PLANO-DE-ACAO.md` para não enganar a próxima sessão, e registrado como
+      item grande e explícito, não escondido.
+      Como trabalho real do disparo, voltei para a Fase D.3 (Zod) e avaliei as rotas que ainda
+      faltavam: `community`, `community/[id]`, `community/[id]/comments`, `events` e
+      `member-profile` têm validação condicional entrelaçada com regra de negócio (etapas do
+      assistente de perfil, 4 ações distintas em eventos com regra de vaga/convidado cada) —
+      converter isso para Zod sem um ciclo de teste manual mais longo arrisca quebrar fluxo central
+      sem ganho real (a checagem manual já é equivalente). `uploads` é `FormData`, não serve para
+      Zod. A única rota restante que era baixo risco de verdade foi `app/api/tutor/route.ts`: um
+      único campo (`message`), mesmo limite de 2-1.600 caracteres que já existia manualmente —
+      convertida para `z.object({ message: z.string().trim().min(2).max(1600) })`. Não deu pra
+      testar ao vivo no dev porque o Tutor está com feature flag "Em breve" neste ambiente (corta
+      antes de chegar na validação) — mesma situação já documentada para a rota de uploads (runtime
+      do Workers fora do `node:test` puro). `tsc --noEmit` (0 erros), `npm run lint` (0 erros, 50
+      avisos pré-existentes) e `npm run test:critical` (166/166, sem teste novo porque não há
+      lógica pura nova para testar) limpos. Dou a Fase D.3 por fechada: o que sobrou é consistência,
+      não segurança, e cada rota restante exigiria um ciclo de teste manual que um disparo de
+      autopilot não cobre com segurança.
       FALTA do item B.1: Eventos do lado do membro ainda não vista em nenhum breakpoint fino; 390px
       em algumas telas do admin ainda não conferidas nesse breakpoint específico.
       2026-12-14 (autopilot, 6ª rodada): Eventos (membro) conferida em 390px e 1440px, claro e

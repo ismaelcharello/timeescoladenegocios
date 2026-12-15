@@ -34,7 +34,17 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
 
 ### B. Design e responsividade em tudo
 1. ✅ CONCLUÍDA (2026-12-14) — Varredura visual logada de TODAS as telas em 390/768/1440 e nos dois temas, com correção do que aparecer (como foi feito em cursos e eventos). 7 bugs reais de CSS/contraste encontrados e corrigidos; detalhes em HANDOFF.md.
-2. Um só sistema: tokens, espaçamentos e tipografia de `docs/DESIGN-SYSTEM.md` aplicados às telas que ainda têm CSS legado (admin, comunidade, benefícios, ouvidoria).
+2. ◐ Um só sistema: tokens, espaçamentos e tipografia de `docs/DESIGN-SYSTEM.md` aplicados às
+   telas que ainda têm CSS legado. Correção de escopo (2026-12-14): **comunidade, benefícios e
+   ouvidoria do lado do membro já seguem os tokens** (`app/member-refine.css`, retemam certo nos
+   dois temas — conferido lendo o CSS, `.simple-member-form`/`.benefits-catalog-tools` já usam
+   `var(--surface)`, `var(--text)` etc.). O que falta de verdade é só o **admin inteiro**: todo o
+   painel administrativo (visão geral, cursos, membros, eventos, comunidade, benefícios, ouvidoria,
+   tutor, assinaturas, configurações) usa uma paleta fixa sempre escura em `platform.css`
+   (`--lime`, `#151334`, `#11122b`...), escrita antes de existirem os tokens de tema — nunca foi
+   pensado para claro/escuro. Migrar isso é um redesenho de verdade (milhares de linhas, risco de
+   quebrar visualmente o painel inteiro), não cabe em um incremento de autopilot só; fica como
+   item grande e explícito para quando o dono quiser priorizar, não "esquecido".
 3. ✅ CONCLUÍDA no que depende só de código (2026-12-14) — Estados vazio, carregando, erro e offline em cada tela interna. Vazio/carregando/erro de API já tratados tela a tela (member-platform.tsx). Achada e corrigida uma lacuna maior: não existia NENHUM `error.tsx`/`not-found.tsx`/`global-error.tsx` (boundaries do Next.js) em todo o projeto — uma exceção não tratada, ou uma rota sem match, caía na página genérica e sem marca do Next.js. Adicionados `app/app/error.tsx`, `app/admin/error.tsx`, `app/global-error.tsx` e `app/not-found.tsx`. Falta (não bloqueante): diferenciar "sem internet" do erro genérico dentro de cada tela (hoje usa a mesma mensagem genérica, aceitável mas não diferenciado); e confirmar `global-error.tsx` visualmente em build de produção (só funciona em prod, não em dev — `tsc` confirma que segue a API do Next.js). Detalhes em HANDOFF.md.
 
 ### C. Tutorial dentro do produto
@@ -76,10 +86,18 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
 3. Validação Zod nas 5 rotas que ainda não têm. ◐ EM ANDAMENTO (2026-12-14) — convertidas
    `app/api/progress` e `app/api/lesson-experience` (ambas tinham checagem manual sólida, mas
    `/api/progress` deixava `watchSeconds` sem teto superior — corrigido com Zod, limite de 24h por
-   requisição). As demais rotas sem Zod (`community`, `community/[id]`, `community/[id]/comments`,
-   `courses`, `events`, `member-profile`, `tutor`, `uploads`) já têm checagem manual equivalente
-   (limites de tamanho, enums, auth) — migrar para Zod é bom para consistência, mas não é mais um
-   buraco de segurança real como o watchSeconds era. Detalhes em HANDOFF.md.
+   requisição) e `app/api/tutor` (campo único `message`, mesma checagem de 2-1.600 caracteres,
+   agora via `z.object({ message: z.string().trim().min(2).max(1600) })` — baixo risco por ser
+   schema de um campo só). As demais rotas sem Zod (`community`, `community/[id]`,
+   `community/[id]/comments`, `courses`, `events`, `member-profile`, `uploads`) **não serão
+   convertidas**: já têm checagem manual equivalente (limites de tamanho, enums, auth) e a
+   validação é condicional/entrelaçada com regra de negócio (ex.: `member-profile` valida campos
+   diferentes por etapa do assistente; `events` tem 4 ações com regras de vaga/convidado próprias;
+   `uploads` é `FormData`, não JSON) — converter token por token arriscaria quebrar um fluxo
+   central sem ganho real de segurança. Item considerado fechado nesse sentido; o que falta
+   (`community`, `events`, `member-profile`) é trabalho de consistência, não um buraco de
+   segurança, e fica para quando o dono quiser investir nisso com mais tempo de teste manual.
+   Detalhes em HANDOFF.md.
 4. ✅ CONCLUÍDA (2026-12-14) — Auditoria de uploads (`app/api/uploads/route.ts`): tipo permitido
    (allowlist de MIME por `kind`), tamanho máximo por tipo, nome aleatório (`crypto.randomUUID()`),
    conteúdo validado por assinatura binária (magic bytes) para imagens e vídeos — já existia. Achado
