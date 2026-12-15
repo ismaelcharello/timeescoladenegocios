@@ -510,23 +510,23 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       (154/154) limpos. Commit `d6a22ca`.
       Próximo: Fase C (tutorial no produto) ou Fase D (segurança — CSP, rate limit, Zod, auditoria
       de upload).
-- [ ] 8. **Varredura visual das rotas internas**: as 8 rotas de membro + admin nunca foram vistas
-      renderizadas (todas as etapas 1–6 foram validadas por renderização estática). Precisa de
-      sessão: o login do dono funciona no navegador dele.
-      SUSPEITA A CONFERIR NESSA VARREDURA (achada em 2026-10-28, NÃO verificada por falta de
-      sessão): `globals.css` tem `body { background: var(--ink) }` fixo, azul-escuro, e nada
-      retema o body. Em tema claro a área interna provavelmente mostra faixa escura ao puxar a
-      rolagem além do fim — o navegador propaga o fundo do body para o overscroll, e no app iOS
-      isso acontece a cada rebote. Medido e corrigido na página legal, que é pública
-      (`body:has(.legal-page) { background: var(--bg) }` em legal.css). Se a área interna tiver o
-      mesmo defeito, a correção é a mesma com `.member-app` / `.admin-app`.
-- [~] 9. **Estados e acessibilidade** (FEITO para as rotas públicas em 2026-10-28, commit 301dbc0;
-      falta a parte que exige sessão). Virou suíte: `tests/e2e/acessibilidade.spec.ts` mede alvo de
-      toque, nome acessível, movimento reduzido, foco por teclado e o estado de erro do login, nos
-      cinco viewports. Achados corrigidos: pontos do carrossel tinham 8x8 de alvo (o breakpoint de
-      celular os deixava MENORES que no desktop) e um `<button>` decorativo sem nome acessível
-      ficava no caminho do teclado. FALTA: estados vazio/carregando/erro/offline das 8 rotas
-      internas — precisa de sessão, junto com a etapa 8.
+- [x] 8. **Varredura visual das rotas internas** (NOTA DE 2026-10-28 CORRIGIDA em 2026-12-15:
+      dizia "precisa de sessão: o login do dono funciona no navegador dele" — isso ficou obsoleto
+      assim que `/dev/login?como=membro|admin` passou a ser usado rotineiramente; todas as rodadas
+      de dezembro/2026 de B.1/B.2/B.3 já renderizaram e confirmaram ao vivo as rotas de membro e
+      admin, em vários breakpoints e temas, muitas vezes). SUSPEITA registrada aqui em 2026-10-28
+      (body azul-escuro fixo vazando no overscroll em tema claro) ficou pendente de verificação até
+      2026-12-15 — ver item 23: confirmada e corrigida para `.auth-page` e `.member-app`
+      (a landing é intencionalmente sempre escura, não tem esse bug).
+- [x] 9. **Estados e acessibilidade** (FEITO para as rotas públicas em 2026-10-28, commit 301dbc0).
+      Virou suíte: `tests/e2e/acessibilidade.spec.ts` mede alvo de toque, nome acessível, movimento
+      reduzido, foco por teclado e o estado de erro do login, nos cinco viewports. Achados
+      corrigidos: pontos do carrossel tinham 8x8 de alvo (o breakpoint de celular os deixava
+      MENORES que no desktop) e um `<button>` decorativo sem nome acessível ficava no caminho do
+      teclado. NOTA DE 2026-10-28 CORRIGIDA em 2026-12-15: dizia faltar "estados vazio/carregando/
+      erro/offline das 8 rotas internas — precisa de sessão"; isso foi fechado por
+      `docs/PLANO-DE-ACAO.md` Fase B.3 item 3 (✅ CONCLUÍDA 2026-12-14): estados vazio/carregando/
+      erro/offline tela a tela, mais `error.tsx`/`not-found.tsx`/`global-error.tsx` adicionados.
 - [x] 10. **Intenção duplicada de CTA** (FEITO em 2026-10-28, commit 301dbc0). Era problema de
       funil, não de redação: a barra do clube e o CTA final — os dois CTAs mais fortes da página —
       apontavam para `/checkout`, que chama `requireUser` e manda quem não está logado para
@@ -715,6 +715,28 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       que cabe ao dono (ou a um disparo futuro com tráfego real conferido). Detalhes e as duas
       opções que ficaram para o dono em `docs/PLANO-DE-ACAO.md`, item D.1. Sem alteração de
       código: `tsc`, lint e `test:critical` seguem no estado da rodada anterior (166/166).
+- [x] 23. **Fase B — bug real de overscroll em tema claro (login/cadastro + área de membros)**
+      (2026-12-15, autopilot, 11º disparo). Reli a fila antiga deste HANDOFF (item 8, de
+      2026-10-28) e achei uma suspeita registrada mas nunca verificada por falta de sessão: o
+      `<body>` tem `background: var(--ink)` fixo em `app/globals.css` (pensado para a landing, que
+      é sempre escura por design), e o navegador propaga essa cor pra área de "puxão" além do fim
+      da rolagem (rubber-band do iOS, scroll chaining). Confirmei ao vivo com `getComputedStyle`
+      (mesmo método já usado antes pra não confiar só na aparência): em tema claro,
+      `/entrar` tinha body `rgb(5,8,41)` contra `.auth-page` `rgb(247,247,251)`; `/app` (área de
+      membros) tinha o mesmo descompasso em `.member-app`. Testei também a landing (`.time-landing`)
+      e ela é intencionalmente sempre escura — não respondeu ao atributo de tema em nenhum teste,
+      então não tem esse bug (o body já é a cor certa pra ela). Corrigido com a mesma técnica já
+      estabelecida pra esse exato problema em `.legal-page` (rodada de 2026-10-28,
+      `body:has(.legal-page)` em `app/legal.css`): adicionado `body:has(.auth-page) { background:
+      var(--bg); }` em `app/(auth)/auth.css` e `body:has(.member-app) { background: var(--bg); }`
+      em `app/member-refine.css`, cada um com comentário explicando a pegadinha (mesmo padrão de
+      documentação do arquivo original). Confirmado ao vivo nos dois temas, nas duas telas: em
+      claro o body passa a acompanhar `--bg`; em escuro não muda nada (já estava correto, mesma
+      cor). Isso fecha de vez o item 8/9 antigos da fila (a parte de rotas internas já tinha sido
+      coberta por rodadas de varredura muito mais recentes — dezembro — que usam
+      `/dev/login?como=membro|admin` rotineiramente; só a suspeita específica de overscroll, que
+      exigia medir `getComputedStyle`, tinha ficado pra trás). `tsc --noEmit` (0 erros), `npm run
+      lint` (0 erros) e `npm run test:critical` (166/166) limpos.
 
 ## Como validar cada etapa (sempre)
 1. `npx tsc --noEmit`

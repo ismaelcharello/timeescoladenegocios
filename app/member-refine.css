@@ -901,3 +901,12 @@ html[data-resolved="light"] .member-app .reference-event-body .member-event-gues
 .member-tutorial-actions { display: flex; justify-content: space-between; gap: var(--s-2, 8px); }
 .member-tutorial-actions button { min-height: 44px; padding: 0 var(--s-5, 20px); border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text); font-weight: 650; cursor: pointer; }
 .member-tutorial-next { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+
+/* Mesma pegadinha de overscroll já corrigida em legal.css/auth.css: o <body>
+   é azul-escuro fixo (`background: var(--ink)` em globals.css, pensado para
+   as páginas de marketing) e o navegador propaga essa cor para a área de
+   "puxão" além do fim da rolagem (rubber-band do iOS, scroll chaining).
+   Em tema claro, .member-app usa --bg claro mas o body por trás continua
+   escuro — medido ao vivo: body rgb(5,8,41), .member-app rgb(247,247,251).
+   Herdar o token resolve, igual nas outras duas telas. */
+body:has(.member-app) { background: var(--bg); }

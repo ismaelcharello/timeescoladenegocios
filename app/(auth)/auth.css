@@ -12,6 +12,14 @@
   font-family: var(--font-sans);
 }
 
+/* Mesma pegadinha de overscroll já documentada em legal.css: o <body> é
+   azul-escuro fixo (`background: var(--ink)` em globals.css, pensado para as
+   páginas de marketing), e o navegador propaga essa cor para a área de
+   "puxão" além do fim da rolagem. Em tema claro, .auth-page troca para
+   --bg claro mas o body por trás continua escuro — medido: body
+   rgb(5,8,41), .auth-page rgb(247,247,251). Herdar o token resolve. */
+body:has(.auth-page) { background: var(--bg); }
+
 /* Painel de marca: sempre navy, nos dois temas */
 .auth-brand {
   min-height: 100svh;

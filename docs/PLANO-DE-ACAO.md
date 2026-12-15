@@ -91,7 +91,22 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
    `mount` o cliente calcula e preenche — sem mismatch. Confirmado ao vivo: abri o admin em aba
    nova (estado limpo) duas vezes, sem o erro de hidratação nem no console nem na tela.
    `tsc --noEmit` (0 erros), `npm run lint` (0 erros) e `npm run test:critical` (166/166) limpos.
-5. ✅ CONCLUÍDA (2026-12-15) — Fechava uma lacuna real na varredura do item 1: o assistente de
+5. ✅ CONCLUÍDA (2026-12-15) — Bug real de overscroll achado e corrigido em `/entrar`/`/criar-conta`
+   e em toda a área de membros, em tema claro: o `<body>` é azul-escuro fixo
+   (`background: var(--ink)` em `app/globals.css`, pensado para a landing, que é sempre escura por
+   design). O navegador propaga essa cor para a área de "puxão" além do fim da rolagem (rubber-band
+   do iOS, scroll chaining no Android/desktop) — em tema claro, `.auth-page`/`.member-app` trocam
+   para `--bg` claro mas o body por trás continuava escuro. Suspeita já registrada em 2026-10-28
+   (item 8 da fila, nunca verificada por falta de sessão de login) — confirmada agora ao vivo via
+   `getComputedStyle`: body `rgb(5,8,41)` contra `.auth-page`/`.member-app` `rgb(247,247,251)` em
+   tema claro. A landing (`.time-landing`) foi checada e é intencionalmente sempre escura (não seguia
+   o atributo de tema em nenhum teste), então não tem esse bug — só autenticação e área de membros.
+   Corrigido com a mesma técnica já usada em `.legal-page` (`body:has(.legal-page)` em legal.css,
+   de rodada anterior): `body:has(.auth-page)` adicionado em `app/(auth)/auth.css`,
+   `body:has(.member-app)` adicionado em `app/member-refine.css`. Confirmado ao vivo nos dois temas
+   nas duas telas: body acompanha o token em claro, sem mudança em escuro (já estava correto).
+   `tsc --noEmit` (0 erros), `npm run lint` (0 erros) e `npm run test:critical` (166/166) limpos.
+6. ✅ CONCLUÍDA (2026-12-15) — Fechava uma lacuna real na varredura do item 1: o assistente de
    perfil `/app/cadastro` só tinha sido confirmado em 768px nas etapas 1-2 (a entrada anterior
    dizia isso explicitamente). Conferidas ao vivo as etapas 3 ("Sobre a empresa") e 4 ("Conexões
    desejadas") em 768px, claro e escuro — textareas, placeholders e estado preenchido/vazio
