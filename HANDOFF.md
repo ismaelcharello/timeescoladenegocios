@@ -332,6 +332,53 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       lógica pura nova para testar) limpos. Dou a Fase D.3 por fechada: o que sobrou é consistência,
       não segurança, e cada rota restante exigiria um ciclo de teste manual que um disparo de
       autopilot não cobre com segurança.
+      2026-12-14 (autopilot, 5º disparo): a entrada do 4º disparo acima está ERRADA no que diz
+      sobre a Fase B.2 — dizia que "o painel admin inteiro" precisava de redesenho do zero. Antes
+      de repetir esse erro, li `app/admin-refine.css` por completo (não só por grep) e vi que uma
+      sessão anterior já tinha feito boa parte do trabalho: 6 "Partes" documentadas no próprio
+      arquivo, incluindo uma técnica (Parte 1) de reapontar as variáveis legadas do admin
+      (`--time-dark-text`, `--time-dark-muted`...) para os tokens do design system
+      (`var(--text)`, `var(--surface)`...), sem reescrever `platform.css`. Cursos, Membros,
+      Eventos, Benefícios e Ouvidoria (lado admin) já usam tokens dessa forma — confirmado lendo o
+      CSS E ao vivo no dev (`/dev/login?como=admin`, 1440px): Ouvidoria renderiza escura e
+      consistente, nada de branco. Corrigida a entrada em `docs/PLANO-DE-ACAO.md` de novo, desta
+      vez com o estado real.
+      Achado um resto genuíno não coberto: a tela **Comunidade do admin** tem um campo de texto
+      (textarea do composer "Novo aviso oficial", em `CommunityAdmin`) que renderiza como caixa
+      branca com texto escuro, sozinho dentro de um cartão escuro — não usa tokens como o resto da
+      tela. Confirmado por screenshot ao vivo em 1440px. NÃO CORRIGIDO ainda: no meio da
+      investigação, o comando de disco (`df -h`) e depois comandos básicos (`echo`) pararam de
+      rodar com "disco cheio (ENOSPC)" — medido depois: `/` com 145Mi livres de 228Gi (99% usado) e
+      `/System/Volumes/Data` também a 145Mi livres (100% usado). Isso quebra o Bash inteiro (não dá
+      pra rodar `tsc`/lint/`test:critical` com segurança), então parei de propósito sem commitar
+      nenhuma mudança de código nesta rodada — é uma decisão do dono (liberar espaço), não algo
+      para o autopilot tentar resolver sozinho (a regra de segurança do próprio Claude Code proíbe
+      apagar arquivos do usuário sem perguntar primeiro). O Bash voltou a responder sozinho minutos
+      depois (provavelmente algo no sistema liberou espaço temporariamente), mas o disco segue no
+      limite — qualquer rodada futura pode esbarrar nisso de novo. PENDENTE para a próxima rodada:
+      corrigir o textarea do aviso oficial em `app/admin-refine.css` (mesma técnica das demais
+      telas: `background: var(--surface-2)`, `color: var(--text)` no seletor do composer). Também
+      visto, sem relação com CSS: a tela Comunidade do admin mostra um erro "Unexpected end of
+      JSON input" ao carregar em dev (banner vermelho no topo) — não investigado a fundo, pode ser
+      limitação do seed de dev; checar se acontece em produção antes de tratar como bug real.
+      2026-12-14 (autopilot, 6º disparo): o disco da máquina liberou espaço sozinho (de 145Mi para
+      ~1,4Gi livres) desde a nota do disparo anterior, então o Bash voltou a funcionar com
+      segurança. Corrigido o resto que tinha ficado pendente: o textarea de "Novo aviso oficial"
+      em Comunidade (admin) herdava fundo branco da rede de segurança de contraste do admin
+      (`.admin-app :is(input, textarea, select)`, platform.css ~4241) — empata em especificidade
+      com a regra escura que `.announcement-composer > textarea` já tinha (platform.css ~1786) e
+      vence por vir depois no arquivo, exatamente a mesma pegadinha já documentada e corrigida
+      para `.admin-toolbar input` (Parte 2 do admin-refine.css). Override novo em
+      `app/admin-refine.css` (Parte 7): `background: var(--surface-2); color: var(--text);
+      border-color: var(--border-strong)` em `.admin-app .announcement-composer > input,
+      textarea`, com placeholder e foco cobertos também. Confirmado ao vivo em 1440px
+      (`/dev/login?como=admin`, seção Comunidade): campo agora escuro, igual ao resto do cartão.
+      `tsc --noEmit` (0 erros), `npm run lint` (0 erros, 50 avisos pré-existentes) e
+      `npm run test:critical` (166/166) limpos — é mudança só de CSS, sem lógica nova para testar.
+      Dou a Fase B.2 por fechada nas telas conferidas até aqui (Cursos, Membros, Eventos,
+      Benefícios, Ouvidoria, Comunidade): nenhum outro resto óbvio de legado sem token achado.
+      Falta ainda conferir Tutor TIME IA, Assinaturas e Configurações com a mesma atenção — não
+      feito nesta rodada por tempo, fica para a próxima.
       FALTA do item B.1: Eventos do lado do membro ainda não vista em nenhum breakpoint fino; 390px
       em algumas telas do admin ainda não conferidas nesse breakpoint específico.
       2026-12-14 (autopilot, 6ª rodada): Eventos (membro) conferida em 390px e 1440px, claro e

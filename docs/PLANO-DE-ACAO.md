@@ -35,16 +35,29 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
 ### B. Design e responsividade em tudo
 1. ✅ CONCLUÍDA (2026-12-14) — Varredura visual logada de TODAS as telas em 390/768/1440 e nos dois temas, com correção do que aparecer (como foi feito em cursos e eventos). 7 bugs reais de CSS/contraste encontrados e corrigidos; detalhes em HANDOFF.md.
 2. ◐ Um só sistema: tokens, espaçamentos e tipografia de `docs/DESIGN-SYSTEM.md` aplicados às
-   telas que ainda têm CSS legado. Correção de escopo (2026-12-14): **comunidade, benefícios e
-   ouvidoria do lado do membro já seguem os tokens** (`app/member-refine.css`, retemam certo nos
-   dois temas — conferido lendo o CSS, `.simple-member-form`/`.benefits-catalog-tools` já usam
-   `var(--surface)`, `var(--text)` etc.). O que falta de verdade é só o **admin inteiro**: todo o
-   painel administrativo (visão geral, cursos, membros, eventos, comunidade, benefícios, ouvidoria,
-   tutor, assinaturas, configurações) usa uma paleta fixa sempre escura em `platform.css`
-   (`--lime`, `#151334`, `#11122b`...), escrita antes de existirem os tokens de tema — nunca foi
-   pensado para claro/escuro. Migrar isso é um redesenho de verdade (milhares de linhas, risco de
-   quebrar visualmente o painel inteiro), não cabe em um incremento de autopilot só; fica como
-   item grande e explícito para quando o dono quiser priorizar, não "esquecido".
+   telas que ainda têm CSS legado. Correção de escopo, 2ª rodada (2026-12-14): a entrada anterior
+   deste item estava errada — dizia que "o admin inteiro" precisava de um redesenho do zero. Lendo
+   `app/admin-refine.css` por completo, uma sessão anterior **já fez boa parte desse trabalho**:
+   o arquivo tem 6 "Partes" documentadas, incluindo uma técnica de reapontar o conjunto de
+   variáveis legado do admin (`--time-dark-text`, `--time-dark-muted`...) para os tokens do
+   design system (`var(--text)`, `var(--surface)`...) sem reescrever `platform.css` — Cursos,
+   Membros, Eventos, Benefícios e Ouvidoria (admin) já usam tokens dessa forma.
+   3ª rodada, mesmo dia: corrigido o resto encontrado — `.announcement-composer > textarea/input`
+   (campo "Novo aviso oficial" em Comunidade/admin) herdava fundo branco de
+   `.admin-app :is(input, textarea, select)` (rede de segurança de contraste do admin,
+   platform.css ~4241), que empata em especificidade com a regra escura do próprio
+   `.announcement-composer` e vence por ordem de declaração — mesma pegadinha já corrigida em
+   `.admin-toolbar input`. Override em `app/admin-refine.css` (Parte 7) usando
+   `var(--surface-2)`/`var(--text)`/`var(--border-strong)`, confirmado ao vivo em 1440px: campo
+   agora escuro e consistente com o resto do cartão. `tsc`/lint (0 erros)/`test:critical`
+   (166/166) limpos — mudança só de CSS, sem lógica nova para testar. Fase B.2 fica aqui: não
+   achado mais nenhum resto óbvio de CSS legado sem token nas telas conferidas; o que falta é
+   conferir o restante das telas do admin (Tutor, Assinaturas, Configurações) com a mesma atenção,
+   não feito ainda por tempo.
+   Também notado, sem relação com CSS: a tela Comunidade do admin às vezes mostra um erro
+   "Unexpected end of JSON input" ao carregar em dev (intermitente — não reapareceu na 3ª
+   verificação) — pode ser limitação do ambiente de dev/seed, não confirmado se acontece em
+   produção; fica registrado para checar se voltar a aparecer.
 3. ✅ CONCLUÍDA no que depende só de código (2026-12-14) — Estados vazio, carregando, erro e offline em cada tela interna. Vazio/carregando/erro de API já tratados tela a tela (member-platform.tsx). Achada e corrigida uma lacuna maior: não existia NENHUM `error.tsx`/`not-found.tsx`/`global-error.tsx` (boundaries do Next.js) em todo o projeto — uma exceção não tratada, ou uma rota sem match, caía na página genérica e sem marca do Next.js. Adicionados `app/app/error.tsx`, `app/admin/error.tsx`, `app/global-error.tsx` e `app/not-found.tsx`. Falta (não bloqueante): diferenciar "sem internet" do erro genérico dentro de cada tela (hoje usa a mesma mensagem genérica, aceitável mas não diferenciado); e confirmar `global-error.tsx` visualmente em build de produção (só funciona em prod, não em dev — `tsc` confirma que segue a API do Next.js). Detalhes em HANDOFF.md.
 
 ### C. Tutorial dentro do produto

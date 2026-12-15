@@ -406,3 +406,30 @@
   color: #c5c0d0;
   cursor: pointer;
 }
+
+/* =================================================================
+   Parte 7 — Comunidade (admin): campo do aviso oficial em caixa branca
+   (2026-12-14, Fase B.2)
+   platform.css (~linha 1786) já estiliza `.announcement-composer > textarea`
+   para escuro (`#08091c`/`#ebe8f1`), mas a rede de segurança de contraste
+   `.admin-app :is(input, textarea, select)` (platform.css ~4241) tem a MESMA
+   especificidade (0,1,1) e vem depois no arquivo — então vence por ordem e
+   força fundo branco, igual à pegadinha já documentada na Parte 2 para
+   `.admin-toolbar input`. Confirmado ao vivo em 1440px: o textarea de "Novo
+   aviso oficial" (CommunityAdmin) aparecia como caixa branca sozinha dentro
+   do cartão escuro do composer. Três classes de especificidade bastam para
+   vencer sem tocar platform.css. */
+.admin-app .announcement-composer > input,
+.admin-app .announcement-composer > textarea {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.admin-app .announcement-composer > input::placeholder,
+.admin-app .announcement-composer > textarea::placeholder {
+  color: var(--text-muted);
+}
+.admin-app .announcement-composer > input:focus-visible,
+.admin-app .announcement-composer > textarea:focus-visible {
+  border-color: var(--focus);
+}
