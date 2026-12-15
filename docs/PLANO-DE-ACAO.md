@@ -122,7 +122,31 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
    completa.
 
 ### D. Segurança (continuação)
-1. Ler os relatórios da CSP em produção (`/api/csp-report`) e trocá-la para bloqueante.
+1. ◐ EM ANDAMENTO (2026-12-15) — Ler os relatórios da CSP em produção (`/api/csp-report`) e
+   trocá-la para bloqueante. Isso exige `wrangler tail` coincidindo com tráfego real do Worker, o
+   que um disparo isolado de autopilot não garante. Como avanço possível sem depender disso: feita
+   uma auditoria **estática** de todo o código-fonte por toda origem externa de fato carregada pelo
+   navegador (`grep` de `https?://` em `app/` e `lib/`, cruzado com a lista de `ORIGENS` em
+   `lib/security-headers.ts`). Resultado: a política atual já cobre tudo que o navegador carrega —
+   Supabase (`*.supabase.co`), Stripe (`js.stripe.com`/`api.stripe.com`/`m.stripe.network`), Vimeo/
+   YouTube (player + thumbnails), imagens do próprio domínio. Três domínios adicionais encontrados
+   no grep (`calendar.google.com`, `instagram.com`, `linkedin.com`) são **links de navegação**
+   (`<a href target="_blank">` ou texto de formulário), não recursos carregados pela página — CSP
+   não os restringe, não precisam entrar na política. `api.openai.com` é chamado só no backend
+   (`app/api/tutor/route.ts`, dentro do Worker), nunca pelo navegador — irrelevante para a CSP do
+   cliente. Não há fonte externa (`fonts.googleapis.com` etc.) nem CDN de terceiro: fontes são
+   próprias (`font-src 'self', data:`). Uploads de material (`app/api/uploads/route.ts`) servem
+   pela própria origem (bucket R2 por trás da rota do Worker, nunca exposto como domínio externo),
+   coerente com `img-src 'self'`.
+   **Conclusão da auditoria**: não achei nenhum recurso carregado pelo navegador fora da política
+   atual — é um bom sinal de que trocar para bloqueante não quebraria nada hoje. **Mas isso não
+   substitui** o que o comentário do próprio `lib/security-headers.ts` pede (ler relatórios reais
+   de produção): uma auditoria estática não vê coisas como uma extensão de navegador injetando
+   script, um redirecionamento inesperado, ou um subdomínio dinâmico do Supabase Storage usado em
+   algum lugar que o grep não pegou. **Decisão de virar para bloqueante fica para o dono** — duas
+   opções razoáveis: (a) confiar nesta auditoria e trocar agora (`cspMode: "enforce"` em
+   `worker/index.ts:56`), ou (b) rodar `wrangler tail` filtrando `csp-report` por alguns dias de
+   uso real antes de trocar. Nenhuma alteração de código feita nesta rodada — só documentação.
 2. ✅ CONCLUÍDA (2026-12-14) — Limite de requisições por IP/sessão nas APIs de escrita (comunidade,
    ouvidoria, uploads, tutor). Implementado como contador em memória por isolate do Worker
    (`lib/rate-limit.ts`), sem precisar de migração nova nem de um novo binding (KV/D1): chave

@@ -693,6 +693,28 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       tráfego real do Worker, o que um disparo isolado de autopilot não consegue garantir; D.3 e
       D.5 já documentados como fechados/dependentes do dono nas rodadas anteriores. Fase E inteira
       é "Depende do dono".
+- [~] 22. **Fase D.1 — auditoria estática da CSP (sem trocar para bloqueante)** (2026-12-15,
+      autopilot, 10º disparo). B e C fechadas, D.1 segue bloqueada por exigir tráfego real via
+      `wrangler tail`. Em vez de tentar de novo a mesma ação bloqueada, avancei o que dava sem
+      produção: audito todo o código-fonte (`grep -rnoE "https?://..." app/ lib/`) por toda origem
+      externa que o navegador de fato carrega, e cruzei com a lista `ORIGENS` de
+      `lib/security-headers.ts`. Achado: a política atual (Supabase, Stripe, Vimeo/YouTube,
+      imagens do próprio domínio) já cobre tudo. Três domínios que apareceram no grep
+      (`calendar.google.com`, `instagram.com`, `linkedin.com`) são links de navegação
+      (`<a target="_blank">`), não recursos carregados pela página — CSP não restringe isso.
+      `api.openai.com` só é chamado no backend (`app/api/tutor/route.ts`, dentro do Worker), nunca
+      pelo navegador. Sem fonte externa nem CDN de terceiro. Uploads servem pela própria origem
+      (rota do Worker, bucket R2 nunca exposto como domínio externo).
+      CONCLUSÃO: não achei nenhum recurso carregado pelo navegador fora da política — indício forte
+      de que trocar para bloqueante hoje não quebraria nada. MAS: deixei explícito que isso **não
+      substitui** ler relatórios reais de produção (o comentário original do próprio
+      `lib/security-headers.ts` já avisa: "uma CSP errada quebra o site inteiro em silêncio") —
+      uma auditoria estática não vê extensão de navegador injetando script, redirecionamento
+      inesperado, ou um subdomínio dinâmico que o grep não pegou. Por isso NÃO troquei
+      `cspMode` para `"enforce"` em `worker/index.ts:56` — essa é uma decisão de risco de produção
+      que cabe ao dono (ou a um disparo futuro com tráfego real conferido). Detalhes e as duas
+      opções que ficaram para o dono em `docs/PLANO-DE-ACAO.md`, item D.1. Sem alteração de
+      código: `tsc`, lint e `test:critical` seguem no estado da rodada anterior (166/166).
 
 ## Como validar cada etapa (sempre)
 1. `npx tsc --noEmit`
