@@ -13,7 +13,7 @@ fluxo e confere o resultado**. Nada é marcado pronto por leitura de código.
 | **Match** (motor + reciprocidade + tela explicável) | ✅ local, com substituto do Supabase | prova de ponta a ponta 2026-11-16 |
 | Diretório e perfil público | ✅ local | idem |
 | Comunidade (postar, curtir, comentar, denunciar, aviso oficial) | ✅ backend provado; varredura em 390/768/1440px (claro/escuro), 390px fechado em 2026-12-24; 2 bugs de CSS corrigidos (contraste + grid do compositor em 390px) | API, varredura 2026-12-14/24 |
-| Eventos: inscrição, vagas, convidados, **ingresso QR offline**, portaria, relatório, **papéis por evento** | ✅; varredura em 390/1440px (claro/escuro), 1 bug de contraste corrigido | `area-interna` (ingresso), sonda 2026-12-03, varredura 2026-12-14 |
+| Eventos: inscrição, vagas, convidados, **ingresso QR offline**, portaria, relatório, **papéis por evento** | ✅; varredura em 390/768/1440px (claro/escuro), 768px fechado em 2026-12-24 sem bug novo; 1 bug de contraste corrigido | `area-interna` (ingresso), sonda 2026-12-03, varredura 2026-12-14/24 |
 | Ouvidoria, Benefícios (lado do membro) | ✅ backend; telas confirmadas em 390/768/1440px, claro e escuro (varredura completa 2026-12-24); 1 bug de envio travado sem rede corrigido na Ouvidoria | API, varredura 2026-12-09/24 |
 | Admin: visão geral, cursos, eventos, membros, comunidade, benefícios, ouvidoria, tutor IA, assinaturas, configurações | ✅ funciona; varredura de 390/768/1440px concluída; tutorial em produto feito (Fase C.2); CSS legado reapontado para os tokens nas telas conferidas (Fase B.2 fechada, exceto Assinaturas/Stripe, fora do escopo do autopilot) | capturas 2026-10-29, varredura 2026-12-09/14/15 |
 | Podcasts, Tutor IA, Conquistas | ⏸ **Em breve** por decisão do dono (nav, página e API fechadas) | `area-interna` |
@@ -175,6 +175,18 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
    (334px), botões com largura normal (ex.: "Oportunidades" 108px), texto legível. `tsc --noEmit`
    (0 erros), `npm run lint` (0 erros) e `npm run test:critical` (171/172, 1 skip pré-existente sem
    relação) limpos — mudança só de CSS, sem lógica nova para testar.
+10. ✅ CONCLUÍDA (2026-12-24) — Fechava a última lacuna de breakpoint da tabela de estado por área:
+    Eventos só tinha sido confirmado em 390/1440px, faltava 768px. Varredura em `/app/eventos` a
+    768px, claro e escuro, nos 4 eventos semeados (inscrições encerradas, com convidado, evento
+    encerrado, evento de homologação): cartões, datas, contadores de vaga/participante e lista de
+    convidados corretos nos dois temas, nenhum bug de CSS encontrado. Não foi possível testar o
+    ingresso com QR ao vivo nesta rodada porque o seed local não tem nenhum evento "Próximo" (filtro
+    "Próximos" mostra 0) — o ingresso só aparece para inscrição em evento futuro; não alterei dados
+    de seed para forçar isso, por ser fora do escopo de uma varredura visual. Com isso, as 3 telas
+    de membro que a tabela de estado já cobria ficam com todos os três breakpoints (390/768/1440px)
+    confirmados nos dois temas: Comunidade (item 9), Ouvidoria/Benefícios (item 8) e agora Eventos.
+    Sem alteração de código (nenhum bug achado); não há o que rodar em `tsc`/lint/test além do que
+    já estava limpo.
 
 ### C. Tutorial dentro do produto
 1. ✅ CONCLUÍDA (2026-12-14) — Primeiro acesso: 4 passos (perfil → cursos → conexões → eventos),

@@ -859,6 +859,19 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       `npm run test:critical` (171/172, 1 skip pré-existente sem relação) limpos — mudança só de
       CSS, sem lógica nova para testar.
 
+- [x] 29. **Fase B — fecha Eventos em 768px (última lacuna de breakpoint das telas de membro)**
+      (2026-12-24, autopilot, 17º disparo). Varredura em `/app/eventos` a 768px, claro e escuro, nos
+      4 eventos do seed local (inscrições encerradas, evento com convidado, dois eventos
+      encerrados). Cartões, datas, contadores de vaga/participante e lista de convidados corretos
+      nos dois temas — nenhum bug de CSS encontrado. Não foi possível testar o ingresso com QR ao
+      vivo nesta rodada porque o seed local não tem nenhum evento "Próximo" (filtro mostra 0); não
+      alterei dados de seed para forçar isso, por ser fora do escopo de uma varredura visual — fica
+      registrado caso uma sessão futura precise confirmar o ingresso QR especificamente. Com este
+      disparo, as três telas de membro que a tabela de estado do PLANO-DE-ACAO cobria (Comunidade,
+      Ouvidoria/Benefícios, Eventos) ficam com os três breakpoints (390/768/1440px) confirmados nos
+      dois temas. Sem alteração de código (nenhum bug achado); não há o que rodar em `tsc`/lint/test
+      além do que já estava limpo.
+
 ## Como validar cada etapa (sempre)
 1. `npx tsc --noEmit`
 2. `npm run test:critical` e `node --test tests/event-checkin.test.mjs tests/rendered-html.test.mjs tests/course-experience.test.mjs tests/school-coming-soon.test.mjs tests/landing-course-carousel.test.mjs`
