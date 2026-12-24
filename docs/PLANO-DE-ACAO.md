@@ -187,6 +187,22 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
     confirmados nos dois temas: Comunidade (item 9), Ouvidoria/Benefícios (item 8) e agora Eventos.
     Sem alteração de código (nenhum bug achado); não há o que rodar em `tsc`/lint/test além do que
     já estava limpo.
+11. ✅ CONCLUÍDA (2026-12-24) — Com a Fase B de varredura visual essencialmente fechada, revarri o
+    projeto (`grep -rln "await fetch(" app`, fora de Stripe/checkout) procurando mais ocorrências do
+    bug de "fetch sem try/catch"/erro cru em inglês já corrigido no item 3 (5 arquivos) e no item 8
+    (Ouvidoria). Achei mais uma lacuna real: `app/admin/eventos/[id]/check-in/check-in-console.tsx`
+    — a tela de check-in de portaria — ainda usava o padrão antigo `error instanceof Error ?
+    error.message : fallback` em 6 pontos (adicionar pessoa/convidado, carregar o painel, confirmar/
+    desfazer presença, finalizar check-in, remover participante). Essa tela é usada na porta do
+    evento, exatamente onde a rede costuma ser instável (lugar cheio, sinal fraco) — o mesmo cenário
+    que motivou o item 3. Corrigido substituindo as 6 ocorrências por `friendlyErrorMessage` (helper
+    de `lib/friendly-error.ts`, item 3). Conferido também `qr-scanner.tsx` (leitor de QR da mesma
+    tela): já tratava offline corretamente com `catch { setFeedback({ tone: "stop", ... }) }`, sem
+    vazar erro cru — não precisou de alteração. `tsc --noEmit` (0 erros), `npm run lint` (0 erros) e
+    `npm run test:critical` (171/172, 1 skip pré-existente sem relação) limpos. Confirmado ao vivo:
+    interceptei `window.fetch` para as rotas `/api/admin/events/*` e forcei
+    `TypeError("Failed to fetch")`; submeter "Adicionar e confirmar chegada" mostrou "Sem conexão com
+    a internet. Verifique sua rede e tente de novo." em vez da string crua do navegador.
 
 ### C. Tutorial dentro do produto
 1. ✅ CONCLUÍDA (2026-12-14) — Primeiro acesso: 4 passos (perfil → cursos → conexões → eventos),

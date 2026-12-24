@@ -872,6 +872,28 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       dois temas. Sem alteração de código (nenhum bug achado); não há o que rodar em `tsc`/lint/test
       além do que já estava limpo.
 
+- [x] 30. **Fase B — fecha lacuna do vazamento de erro em inglês no check-in de portaria**
+      (2026-12-24, autopilot, 18º disparo). Com a Fase B de varredura visual essencialmente fechada
+      (item 10) e a Fase C já concluída, e a Fase D sem itens abertos que não dependam do dono
+      (D.1 CSP enforce e D.5 são decisão do dono; D.2 e D.4 concluídos; D.3 fechado por decisão já
+      registrada), revarri o projeto por mais ocorrências do bug de "fetch sem try/catch"/erro cru
+      em inglês (mesma classe já corrigida no item 25 — 5 arquivos — e no item 27 — Ouvidoria).
+      `grep -rln "await fetch(" app` (fora de Stripe/checkout) achou mais uma lacuna real:
+      `app/admin/eventos/[id]/check-in/check-in-console.tsx` — a tela de check-in de portaria —
+      ainda usava `error instanceof Error ? error.message : fallback` em 6 pontos (adicionar pessoa/
+      convidado, carregar o painel, confirmar/desfazer presença, finalizar check-in, remover
+      participante). Relevância alta: é a tela usada na porta do evento, exatamente onde a rede
+      costuma falhar (lugar cheio, sinal fraco) — o mesmo cenário que motivou o item 25, mas esse
+      arquivo tinha ficado de fora da varredura daquela vez. Corrigido substituindo as 6 ocorrências
+      por `friendlyErrorMessage` (helper de `lib/friendly-error.ts`, item 25). Conferido também
+      `qr-scanner.tsx` (leitor de QR da mesma tela): já tratava offline corretamente com `catch {
+      setFeedback({ tone: "stop", ... }) }`, sem vazar erro cru — não precisou de alteração.
+      `tsc --noEmit` (0 erros), `npm run lint` (0 erros) e `npm run test:critical` (171/172, 1 skip
+      pré-existente sem relação) limpos. Confirmado ao vivo: interceptei `window.fetch` para as
+      rotas `/api/admin/events/*` e forcei `TypeError("Failed to fetch")`; submeter "Adicionar e
+      confirmar chegada" mostrou "Sem conexão com a internet. Verifique sua rede e tente de novo."
+      em vez da string crua do navegador.
+
 ## Como validar cada etapa (sempre)
 1. `npx tsc --noEmit`
 2. `npm run test:critical` e `node --test tests/event-checkin.test.mjs tests/rendered-html.test.mjs tests/course-experience.test.mjs tests/school-coming-soon.test.mjs tests/landing-course-carousel.test.mjs`
