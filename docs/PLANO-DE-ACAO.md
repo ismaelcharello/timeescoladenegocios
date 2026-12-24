@@ -12,7 +12,7 @@ fluxo e confere o resultado**. Nada é marcado pronto por leitura de código.
 | Perfil em dois níveis (essencial libera, completo lista) | ✅; assistente `/app/cadastro` (5 etapas) confirmado em 1440px e 768px, claro e escuro, nas 5 etapas | `essential-profile`, varredura 2026-12-09/15 |
 | **Match** (motor + reciprocidade + tela explicável) | ✅ local, com substituto do Supabase | prova de ponta a ponta 2026-11-16 |
 | Diretório e perfil público | ✅ local | idem |
-| Comunidade (postar, curtir, comentar, denunciar, aviso oficial) | ✅ backend provado; varredura em 768/1440px (claro/escuro); 1 bug de contraste corrigido | API, varredura 2026-12-14 |
+| Comunidade (postar, curtir, comentar, denunciar, aviso oficial) | ✅ backend provado; varredura em 390/768/1440px (claro/escuro), 390px fechado em 2026-12-24; 2 bugs de CSS corrigidos (contraste + grid do compositor em 390px) | API, varredura 2026-12-14/24 |
 | Eventos: inscrição, vagas, convidados, **ingresso QR offline**, portaria, relatório, **papéis por evento** | ✅; varredura em 390/1440px (claro/escuro), 1 bug de contraste corrigido | `area-interna` (ingresso), sonda 2026-12-03, varredura 2026-12-14 |
 | Ouvidoria, Benefícios (lado do membro) | ✅ backend; telas confirmadas em 390/768/1440px, claro e escuro (varredura completa 2026-12-24); 1 bug de envio travado sem rede corrigido na Ouvidoria | API, varredura 2026-12-09/24 |
 | Admin: visão geral, cursos, eventos, membros, comunidade, benefícios, ouvidoria, tutor IA, assinaturas, configurações | ✅ funciona; varredura de 390/768/1440px concluída; tutorial em produto feito (Fase C.2); CSS legado reapontado para os tokens nas telas conferidas (Fase B.2 fechada, exceto Assinaturas/Stripe, fora do escopo do autopilot) | capturas 2026-10-29, varredura 2026-12-09/14/15 |
@@ -154,6 +154,27 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
    então não achei outras ocorrências dentro do escopo já varrido. `tsc --noEmit` (0 erros),
    `npm run lint` (0 erros) e `npm run test:critical` (171/172, 1 skip pré-existente sem relação)
    limpos.
+9. ✅ CONCLUÍDA (2026-12-24) — Fechava mais uma lacuna da tabela de estado por área: Comunidade só
+   tinha sido confirmada em 768/1440px, faltava 390px. Varredura em `/app/comunidade` a 390px,
+   claro e escuro, achou um bug real de CSS no cartão "Nova publicação": os botões de "Tipo de
+   publicação" (Oportunidades/Conquistas/Dúvidas/Negócios) renderizavam espremidos numa coluna de
+   só 40px, com o texto quebrando letra por letra na vertical. Causa: `platform.css` tem duas
+   regras de grid conflitantes para o mesmo cartão — `.new-post-card` (breakpoint ≤390px, linha
+   ~3539) corretamente vira 1 coluna porque o avatar do próprio usuário some nesse tamanho
+   (`.new-post-card > .community-avatar { display: none }`); mas `.social-post-composer`
+   (breakpoint ≤560px, mais abrangente e declarada DEPOIS no arquivo, linha ~5205) reintroduz
+   "40px minmax(0,1fr)" para o mesmo elemento (as duas classes convivem no mesmo `<article>`), e
+   por ordem de declaração essa regra vence. O resultado: a coluna de 40px do avatar continua
+   reservada mesmo com o avatar oculto, e o único filho restante
+   (`.community-composer-main`, com todo o formulário dentro) cai inteiro espremido nela — medido
+   ao vivo via `getComputedStyle`: `grid-template-columns` calculava "40px 280px" em vez de "1fr".
+   Corrigido em `app/member-refine.css` (nunca em `platform.css` direto, técnica já estabelecida)
+   com `@media (max-width: 390px) { .social-post-composer { grid-template-columns: 1fr; } }` —
+   `member-refine.css` é importado depois de `platform.css` em `app/layout.tsx`, então vence sem
+   precisar mexer no arquivo legado. Reconfirmado ao vivo nos dois temas: grid agora 1 coluna
+   (334px), botões com largura normal (ex.: "Oportunidades" 108px), texto legível. `tsc --noEmit`
+   (0 erros), `npm run lint` (0 erros) e `npm run test:critical` (171/172, 1 skip pré-existente sem
+   relação) limpos — mudança só de CSS, sem lógica nova para testar.
 
 ### C. Tutorial dentro do produto
 1. ✅ CONCLUÍDA (2026-12-14) — Primeiro acesso: 4 passos (perfil → cursos → conexões → eventos),

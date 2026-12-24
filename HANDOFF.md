@@ -832,6 +832,33 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       padrão dentro do escopo já varrido. `tsc --noEmit` (0 erros), `npm run lint` (0 erros) e
       `npm run test:critical` (171/172, 1 skip pré-existente sem relação) limpos.
 
+- [x] 28. **Fase B — fecha Comunidade em 390px; corrige grid quebrado do compositor de post**
+      (2026-12-24, autopilot, 16º disparo). Varredura visual em `/app/comunidade` a 390px, claro e
+      escuro, fechando a última lacuna de breakpoint que a tabela de estado por área registrava
+      (só 768/1440px estavam confirmados). Achado bug real de CSS no cartão "Nova publicação": os
+      botões de "Tipo de publicação" (Oportunidades/Conquistas/Dúvidas/Negócios) renderizavam
+      espremidos numa coluna de só 40px, com o texto quebrando letra por letra na vertical ("E/S/C"
+      em vez de "Conquistas"). Causa raiz, achada investigando com `getComputedStyle` e iterando
+      `document.styleSheets` até achar a regra exata: `platform.css` tem DUAS regras de grid
+      conflitantes para o mesmo `<article class="new-post-card social-post-composer">` — a regra
+      `.new-post-card` (breakpoint ≤390px, linha ~3539) corretamente vira 1 coluna porque o próprio
+      avatar do usuário some nesse tamanho (`.new-post-card > .community-avatar { display: none }`,
+      linha ~3543); mas a regra `.social-post-composer` (breakpoint ≤560px, mais abrangente E
+      declarada DEPOIS no arquivo, linha ~5205) reintroduz "grid-template-columns: 40px
+      minmax(0,1fr)" para o mesmo elemento — as duas classes convivem no mesmo elemento, e por
+      ordem de declaração a segunda regra vence. Resultado: a coluna de 40px do avatar continua
+      reservada mesmo com o avatar oculto (`display:none` não libera a coluna do grid), e o único
+      filho restante (`.community-composer-main`, com todo o formulário) cai inteiro espremido
+      nessa coluna de 40px — confirmado ao vivo: `getComputedStyle` mostrava
+      `grid-template-columns: "40px 280px"` em vez de "1fr". Corrigido em `app/member-refine.css`
+      (nunca em `platform.css` direto) com `@media (max-width: 390px) { .social-post-composer {
+      grid-template-columns: 1fr; } }` — `member-refine.css` é importado depois de `platform.css`
+      em `app/layout.tsx`, então a regra nova vence sem precisar tocar no arquivo legado.
+      Reconfirmado ao vivo nos dois temas: grid virou 1 coluna (334px), botão "Oportunidades" com
+      108px de largura normal, texto legível. `tsc --noEmit` (0 erros), `npm run lint` (0 erros) e
+      `npm run test:critical` (171/172, 1 skip pré-existente sem relação) limpos — mudança só de
+      CSS, sem lógica nova para testar.
+
 ## Como validar cada etapa (sempre)
 1. `npx tsc --noEmit`
 2. `npm run test:critical` e `node --test tests/event-checkin.test.mjs tests/rendered-html.test.mjs tests/course-experience.test.mjs tests/school-coming-soon.test.mjs tests/landing-course-carousel.test.mjs`

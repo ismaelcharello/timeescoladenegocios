@@ -910,3 +910,20 @@ html[data-resolved="light"] .member-app .reference-event-body .member-event-gues
    escuro — medido ao vivo: body rgb(5,8,41), .member-app rgb(247,247,251).
    Herdar o token resolve, igual nas outras duas telas. */
 body:has(.member-app) { background: var(--bg); }
+
+/* Compositor de Comunidade em ≤390px: platform.css tem duas regras de grid
+   conflitantes para o mesmo cartão (.new-post-card, breakpoint 390px, que
+   corretamente vira 1 coluna já que o avatar some; e .social-post-composer,
+   breakpoint 560px — mais abrangente e declarada depois no arquivo —, que
+   reintroduz 2 colunas "40px minmax(0,1fr)"). As duas classes estão no
+   mesmo elemento, e a segunda regra vence por ordem de declaração, deixando
+   o avatar oculto (display: none) mas sua coluna de 40px ainda reservada.
+   O único filho restante (.community-composer-main) cai inteiro dentro
+   dessa coluna de 40px, espremendo o seletor "Tipo de publicação" e
+   quebrando o texto dos botões letra por letra. Medido ao vivo via
+   getComputedStyle: grid-template-columns calculava "40px 280px" em vez de
+   "1fr". Reaponta para 1 coluna só neste breakpoint, consistente com o
+   avatar já escondido. */
+@media (max-width: 390px) {
+  .social-post-composer { grid-template-columns: 1fr; }
+}
