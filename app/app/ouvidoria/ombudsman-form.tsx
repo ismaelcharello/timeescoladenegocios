@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { friendlyErrorMessage } from "@/lib/friendly-error";
 
 export default function OmbudsmanForm() {
   const [loading, setLoading] = useState(false);
@@ -11,11 +12,16 @@ export default function OmbudsmanForm() {
     event.preventDefault(); setLoading(true); setError(""); setSuccess("");
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
-    const response = await fetch("/api/ombudsman", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: form.get("type"), subject: form.get("subject"), message: form.get("message") }) });
-    const payload = await response.json() as { error?: string };
-    setLoading(false);
-    if (!response.ok) { setError(payload.error ?? "Não foi possível enviar."); return; }
-    formElement.reset(); setSuccess("Mensagem recebida. A equipe TIME acompanhará por este canal privado.");
+    try {
+      const response = await fetch("/api/ombudsman", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: form.get("type"), subject: form.get("subject"), message: form.get("message") }) });
+      const payload = await response.json() as { error?: string };
+      if (!response.ok) { setError(payload.error ?? "Não foi possível enviar."); return; }
+      formElement.reset(); setSuccess("Mensagem recebida. A equipe TIME acompanhará por este canal privado.");
+    } catch (requestError) {
+      setError(friendlyErrorMessage(requestError, "Não foi possível enviar."));
+    } finally {
+      setLoading(false);
+    }
   }
 
   return <form className="simple-member-form" onSubmit={submit}>

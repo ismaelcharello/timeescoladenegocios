@@ -14,7 +14,7 @@ fluxo e confere o resultado**. Nada é marcado pronto por leitura de código.
 | Diretório e perfil público | ✅ local | idem |
 | Comunidade (postar, curtir, comentar, denunciar, aviso oficial) | ✅ backend provado; varredura em 768/1440px (claro/escuro); 1 bug de contraste corrigido | API, varredura 2026-12-14 |
 | Eventos: inscrição, vagas, convidados, **ingresso QR offline**, portaria, relatório, **papéis por evento** | ✅; varredura em 390/1440px (claro/escuro), 1 bug de contraste corrigido | `area-interna` (ingresso), sonda 2026-12-03, varredura 2026-12-14 |
-| Ouvidoria, Benefícios (lado do membro) | ✅ backend; telas confirmadas em 1440px, claro e escuro | API, varredura 2026-12-09 |
+| Ouvidoria, Benefícios (lado do membro) | ✅ backend; telas confirmadas em 390/768/1440px, claro e escuro (varredura completa 2026-12-24); 1 bug de envio travado sem rede corrigido na Ouvidoria | API, varredura 2026-12-09/24 |
 | Admin: visão geral, cursos, eventos, membros, comunidade, benefícios, ouvidoria, tutor IA, assinaturas, configurações | ✅ funciona; varredura de 390/768/1440px concluída; tutorial em produto feito (Fase C.2); CSS legado reapontado para os tokens nas telas conferidas (Fase B.2 fechada, exceto Assinaturas/Stripe, fora do escopo do autopilot) | capturas 2026-10-29, varredura 2026-12-09/14/15 |
 | Podcasts, Tutor IA, Conquistas | ⏸ **Em breve** por decisão do dono (nav, página e API fechadas) | `area-interna` |
 | Segurança do Worker (HSTS, nosniff, anti-iframe, Permissions, CSP relatório, anti-CSRF) | ✅ | `security-headers`, `area-interna` |
@@ -133,6 +133,27 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
    mostra "Ana Contábil [DEMO] | TIME Escola de Negócios" no perfil de membro. `tsc --noEmit`
    (0 erros), `npm run lint` (0 erros) e `npm run test:critical` (171/172, 1 skip pré-existente
    sem relação) limpos.
+8. ✅ CONCLUÍDA (2026-12-24) — Fechava a lacuna que a própria tabela de estado por área já
+   registrava: Ouvidoria e Benefícios (lado do membro) só tinham sido confirmados em 1440px.
+   Varredura completa em 390/768/1440px, claro e escuro: catálogo de Benefícios (grid, filtros,
+   busca, modal de detalhe) e formulário da Ouvidoria sem nenhum bug de CSS — já usam os tokens
+   corretamente nos dois temas. Mas achei um bug real de UX fora do CSS no formulário da Ouvidoria
+   (`app/app/ouvidoria/ombudsman-form.tsx`): o `await fetch(...)` não tinha nenhum `try/catch` ao
+   redor. Numa falha de rede real (usuário fica offline no meio do envio), a exceção não era
+   tratada, a função `async submit` era interrompida antes de chegar no `setLoading(false)`, e o
+   botão "Enviar para a Ouvidoria" ficava travado para sempre em "Enviando…", desabilitado, sem
+   nenhuma mensagem de erro — o usuário perdia a mensagem digitada e não tinha como tentar de novo
+   sem recarregar a página. Confirmado ao vivo simulando `fetch` rejeitando com
+   `TypeError("Failed to fetch")`. Corrigido envolvendo o `fetch`/`response.json()` num
+   `try/catch/finally`: o `catch` usa `friendlyErrorMessage` (o mesmo helper de
+   `lib/friendly-error.ts` criado no item 3 desta fase) para mostrar "Sem conexão com a
+   internet..." em vez da string crua, e o `finally` garante que `setLoading(false)` sempre roda,
+   destravando o botão. Reconfirmado ao vivo: erro aparece, botão volta ao normal, formulário
+   preservado para nova tentativa. Revarri o projeto por mais formulários com o mesmo padrão
+   (`grep` por `simple-member-form`) — só este componente usa essa estrutura de formulário solto,
+   então não achei outras ocorrências dentro do escopo já varrido. `tsc --noEmit` (0 erros),
+   `npm run lint` (0 erros) e `npm run test:critical` (171/172, 1 skip pré-existente sem relação)
+   limpos.
 
 ### C. Tutorial dentro do produto
 1. ✅ CONCLUÍDA (2026-12-14) — Primeiro acesso: 4 passos (perfil → cursos → conexões → eventos),

@@ -809,6 +809,29 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       (metadata de rota não é coberta pela suíte atual de testes de unidade; validado ao vivo no
       navegador).
 
+- [x] 27. **Fase B — fecha Ouvidoria/Benefícios em 390/768px; corrige envio travado sem rede na
+      Ouvidoria** (2026-12-24, autopilot, 15º disparo). Varredura visual/responsiva completando o
+      que a tabela de estado já registrava como pendente (só 1440px confirmado): `/app/beneficios`
+      e `/app/ouvidoria` em 390/768px, claro e escuro. Catálogo de Benefícios (grid, busca, filtro,
+      modal de detalhe) e formulário da Ouvidoria sem nenhum bug de CSS nos quatro casos novos —
+      já usam os tokens corretamente (checado inclusive o aparente "vazamento" do backdrop do
+      modal de benefício em tema escuro deixando ver a navegação inferior por trás: confirmado via
+      `elementFromPoint` que é só efeito visual do backdrop semitransparente, o clique continua
+      bloqueado corretamente pelo modal). Achado um bug real fora do CSS em
+      `app/app/ouvidoria/ombudsman-form.tsx`: o `await fetch(...)` do envio não tinha `try/catch`.
+      Numa falha de rede real, a exceção não tratada interrompia a função antes do
+      `setLoading(false)`, e o botão "Enviar para a Ouvidoria" ficava travado para sempre em
+      "Enviando…", desabilitado, sem nenhuma mensagem — usuário perdia a mensagem digitada e não
+      tinha como tentar de novo sem recarregar a página. Confirmado ao vivo simulando
+      `fetch` rejeitando com `TypeError("Failed to fetch")`. Corrigido com
+      `try/catch/finally`: o `catch` usa `friendlyErrorMessage` (helper de `lib/friendly-error.ts`,
+      criado no item 25) para mostrar "Sem conexão com a internet..."; o `finally` garante que
+      `setLoading(false)` sempre roda, destravando o botão. Reconfirmado ao vivo: erro aparece,
+      botão volta ao normal, formulário preservado. `grep` por `simple-member-form` confirmou que
+      só este componente usa essa estrutura de formulário solto — não há outra ocorrência do mesmo
+      padrão dentro do escopo já varrido. `tsc --noEmit` (0 erros), `npm run lint` (0 erros) e
+      `npm run test:critical` (171/172, 1 skip pré-existente sem relação) limpos.
+
 ## Como validar cada etapa (sempre)
 1. `npx tsc --noEmit`
 2. `npm run test:critical` e `node --test tests/event-checkin.test.mjs tests/rendered-html.test.mjs tests/course-experience.test.mjs tests/school-coming-soon.test.mjs tests/landing-course-carousel.test.mjs`
