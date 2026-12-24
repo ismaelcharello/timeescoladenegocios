@@ -788,6 +788,26 @@ trabalho. Avisar o dono disso se ele pedir autopilot 100% sem o Mac aberto.
       `tests/friendly-error.test.ts` (6 casos) adicionado à lista do `test:critical`. `tsc --noEmit`
       (0 erros), `npm run lint` (0 erros, mesmos 50 avisos de `<img>` de sempre) e
       `npm run test:critical` (171/172 — 1 skip pré-existente, sem relação) limpos.
+- [x] 26. **Fase B — varredura de Conexões/Diretório; achado e corrigido vazamento do título da landing**
+      (2026-12-24, autopilot, 14º disparo). Varredura visual/responsiva de `/app/conexoes` e
+      `/app/membros` em 390/768/1440px, claro e escuro: nenhum bug de CSS (o `app/app/directory.css`
+      já cobre bem os três breakpoints). Ao abrir um perfil individual (`/app/membros/[id]`), achei
+      um bug real fora do CSS: `document.title` mostrava "TIME Escola de Negócios | Conhecimento
+      que vira movimento" — o título da landing de marketing, do `app/layout.tsx` raiz — em vez do
+      nome do membro, porque a página não exportava `metadata` nem `generateMetadata` nenhum (toda
+      outra tela do projeto exporta `export const metadata = { title: "..." }`, mas essa precisa de
+      título dinâmico, que exige `generateMetadata` assíncrona). Auditei TODAS as rotas dinâmicas
+      `[id]` do projeto (só existem 4: `grep -rn "metadata" $(find app -path "*\[*\]*page.tsx")`) e
+      achei o mesmo buraco em mais duas, as duas no admin: `app/admin/convidados/[id]/page.tsx` e
+      `app/admin/membros/[id]/eventos/page.tsx`. Corrigidas as três com `generateMetadata`. Cuidado
+      de privacidade nas duas do admin: o título só usa o nome real depois de repetir a mesma
+      checagem de permissão que a própria página já faz (`canManageEvents`/`isAdmin`) — sem isso, o
+      `<head>` do HTML podia vazar o nome de um convidado/membro na aba do navegador antes mesmo do
+      controle de acesso rodar no corpo da página. Confirmado ao vivo: aba virou "Ana Contábil
+      [DEMO] | TIME Escola de Negócios". `tsc --noEmit` (0 erros), `npm run lint` (0 erros) e
+      `npm run test:critical` (171/172, 1 skip pré-existente sem relação) limpos — sem teste novo
+      (metadata de rota não é coberta pela suíte atual de testes de unidade; validado ao vivo no
+      navegador).
 
 ## Como validar cada etapa (sempre)
 1. `npx tsc --noEmit`

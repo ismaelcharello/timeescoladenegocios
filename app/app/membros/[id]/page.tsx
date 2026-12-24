@@ -8,6 +8,16 @@ import { Icon } from "../../icons";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  await requireNetworkingAccess(`/app/membros/${id}`);
+  const fallback = { title: "Empresários | TIME Escola de Negócios" };
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return fallback;
+  const profile = await getDirectoryProfile(id);
+  if (!profile) return fallback;
+  return { title: `${profile.full_name || "Membro TIME"} | TIME Escola de Negócios` };
+}
+
 function Section({ title, value }: { title: string; value: string | null }) {
   if (!value) return null;
   return <section className="profile-section"><h2>{title}</h2><p>{value}</p></section>;

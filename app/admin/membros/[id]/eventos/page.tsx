@@ -15,6 +15,18 @@ const statusLabel: Record<string, string> = {
   cancelled: "Cancelado",
 };
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const fallback = { title: "Histórico de eventos | TIME Escola de Negócios" };
+  const user = await requireUser("/admin");
+  if (!user.isAdmin) return fallback;
+  const { id } = await params;
+  const memberId = Number(id);
+  if (!Number.isInteger(memberId) || memberId <= 0) return fallback;
+  const history = await getAdminMemberEventHistory(memberId);
+  if (!history) return fallback;
+  return { title: `${history.member.fullName || "Membro TIME"} | TIME Escola de Negócios` };
+}
+
 export default async function MemberEventHistoryPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser("/admin");
   if (!user.isAdmin) return <AccessGate kind="admin" email={user.email} />;

@@ -114,6 +114,25 @@ Hoje os papéis são globais (`app_roles`: admin, coordinator, support).
    (1440px) ou foram conferidas de novo nesta rodada (etapa 5, 768px, ambos os temas). Varredura do
    assistente de 5 etapas em 768px agora completa nas 5 etapas, ambos os temas. Sem alteração de
    código (nenhum bug achado); não há o que rodar em `tsc`/lint/test além do que já estava limpo.
+7. ✅ CONCLUÍDA (2026-12-24) — Varredura visual/responsiva de Conexões (TIME Match) e Diretório
+   (Empresários), 390/768/1440px, claro e escuro: nenhum bug de CSS encontrado (grid, cards,
+   filtros e tipografia corretos nos seis casos). Mas ao abrir um perfil individual do diretório
+   (`/app/membros/[id]`) achei um bug real fora do CSS: o título da aba do navegador mostrava
+   "TIME Escola de Negócios | Conhecimento que vira movimento" — o título da landing de marketing
+   — em vez do nome do membro. Causa: a página não exportava `metadata` nem `generateMetadata`,
+   então o Next.js usa o título padrão do `app/layout.tsx` raiz. Auditei todas as rotas dinâmicas
+   `[id]` do projeto (`grep` por `metadata`) e achei o mesmo problema em mais duas, ambas no
+   admin: `app/admin/convidados/[id]/page.tsx` (histórico do convidado) e
+   `app/admin/membros/[id]/eventos/page.tsx` (histórico de eventos do membro) — as três únicas
+   páginas dinâmicas do projeto sem título próprio. Corrigidas as três com `generateMetadata`
+   (precisa ser assíncrona porque o título depende do nome buscado no banco, diferente do
+   `export const metadata` estático usado nas outras telas). Nas duas páginas do admin, o título
+   só usa o nome real quando a mesma checagem de permissão da página (`canManageEvents`/
+   `isAdmin`) passa — senão cai num título genérico sem o nome — para não vazar o nome de
+   ninguém na aba do navegador antes do controle de acesso. Confirmado ao vivo: a aba agora
+   mostra "Ana Contábil [DEMO] | TIME Escola de Negócios" no perfil de membro. `tsc --noEmit`
+   (0 erros), `npm run lint` (0 erros) e `npm run test:critical` (171/172, 1 skip pré-existente
+   sem relação) limpos.
 
 ### C. Tutorial dentro do produto
 1. ✅ CONCLUÍDA (2026-12-14) — Primeiro acesso: 4 passos (perfil → cursos → conexões → eventos),

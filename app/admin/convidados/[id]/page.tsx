@@ -10,6 +10,18 @@ export const dynamic = "force-dynamic";
 
 const statusLabel: Record<string, string> = { expected: "Esperado", present: "Presente", absent: "Ausente", cancelled: "Cancelado" };
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const fallback = { title: "Convidado | TIME Escola de Negócios" };
+  const user = await requireUser("/admin");
+  if (!user.canManageEvents) return fallback;
+  const { id } = await params;
+  const guestId = Number(id);
+  if (!Number.isInteger(guestId) || guestId <= 0) return fallback;
+  const data = await getGuestEventHistory(guestId);
+  if (!data) return fallback;
+  return { title: `${data.guest.fullName} | TIME Escola de Negócios` };
+}
+
 export default async function GuestHistoryPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser("/admin");
   if (!user.canManageEvents) {
